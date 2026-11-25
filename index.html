@@ -609,6 +609,88 @@ header.top{cursor:auto}
 .rb.holding{position:relative;overflow:hidden}
 .rb.holding::after{content:"";position:absolute;inset:0;background:rgba(214,80,60,.45);transform-origin:left center;animation:holdfill .9s linear forwards;pointer-events:none}
 @keyframes holdfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.zoomchip{position:absolute;top:10px;right:10px;z-index:22;height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--glass);color:var(--plum);box-shadow:0 6px 14px -6px rgba(80,60,75,.5);font-size:14px}
+.zoomchip[hidden]{display:none}
+.zoomchip span{font-size:16px;color:var(--blue-d)}
+/* full layout without the duplicated right panel */
+.side{display:none!important}
+@media (min-width:901px) and (min-height:561px){ .frame{grid-template-columns:134px minmax(0,1fr)} #board{margin:0 14px 14px 6px} }
+.rail .cclr{width:100%;height:38px;padding:0 10px;display:flex;align-items:center;gap:9px;border-radius:999px;background:#f7eee6;color:#8a7880;font-size:14px;font-weight:600;box-shadow:3px 3px 7px rgba(120,95,100,.2),-3px -3px 7px #fff}
+.rail .cclr i{width:20px;height:20px;flex:none}
+.cbar .cclr span{display:none}
+.rail .wide{width:100%;height:40px;font-size:14px;letter-spacing:.04em}
+.theme-dash .rail .cclr{background:rgba(7,27,44,.55);color:#b9d3d9;box-shadow:inset 0 0 0 1px rgba(170,220,230,.12)}
+@media (max-width:900px),(max-height:560px){ .frame{grid-template-rows:52px 1fr} .rail .cclr{justify-content:center;padding:0;height:36px} .rail .cclr span{display:none} .rail .wide{font-size:0;height:36px;padding:0} .rail .wide::before{content:"Σ";font-size:17px} #board{margin-bottom:8px} }
+/* the window fills the screen: thinner frame, bigger board */
+#app.fs{padding:0}
+.fs .frame{border-width:0;border-radius:0}
+.fs #board{margin:0 8px 8px 4px;border-radius:20px}
+/* hold-to-switch ring */
+.lpring{position:absolute;z-index:120;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;border:4px solid var(--blue);opacity:0;transform:scale(.4);animation:lpgrow .62s linear forwards}
+.lpring.done{animation:lpdone .38s ease-out forwards}
+@keyframes lpgrow{0%{opacity:0;transform:scale(.4)}25%{opacity:.25}100%{opacity:.9;transform:scale(1)}}
+@keyframes lpdone{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+/* selected piece + rotate handle */
+.piece.sel{outline:2px dashed var(--blue);outline-offset:4px}
+.rotH{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--rose-d);background:#fffaf5;box-shadow:0 3px 8px rgba(80,60,75,.35);cursor:grab;touch-action:none;user-select:none}
+.rotH[hidden]{display:none}
+.drawing .rotH{display:none}
+/* ---- tighter bars: more room for the board ---- */
+#app{padding:8px}
+.frame{border-width:5px;border-radius:40px}
+.cap::before,.cap::after{width:12px!important;height:12px!important;-webkit-mask:none!important;mask:none!important}
+.cap::before{top:-12px!important;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--glass) 12px)!important}
+.cap::after{top:100%!important;background:radial-gradient(circle at 100% 100%,transparent 11.5px,var(--glass) 12px)!important}
+@media (min-width:901px) and (min-height:561px){
+  .frame{grid-template-columns:104px minmax(0,1fr);grid-template-rows:50px minmax(0,1fr)}
+  header.top{padding:0 8px 0 14px;gap:10px}
+  .brand,.tr{height:50px}
+  .brand b{font-size:19px}
+  .brand small{font-size:9.5px;letter-spacing:.2em}
+  .moon{width:24px;height:24px}
+  .notch{--f:20px;padding:2px 14px 5px;border-radius:0 0 22px 22px}
+  .pill{padding:4px 12px}
+  .pill b{font-size:13px}
+  .pill small{font-size:10.5px}
+  .tr{gap:5px}
+  .tb{height:32px;padding:0 10px;font-size:12.5px}
+  .rail{padding:4px 4px 8px 0;gap:26px}
+  .cap{gap:4px;padding:5px 5px 5px 3px;border-radius:0 26px 26px 0}
+  .rb,.rail .cclr{height:32px;padding:0 9px;gap:7px;font-size:13px}
+  .rb svg{width:17px;height:17px}
+  .rail .wide{height:34px;font-size:12.5px}
+  #board{margin:0 8px 8px 3px;border-radius:26px}
+}
+.fs .frame{border-width:0}
+.fs #board{margin:0 5px 5px 2px;border-radius:18px}
+.cbar{padding:2px 6px;gap:3px}
+.cbar .rb,.cbar .tb,.cbar .wide,.cbar .cclr,.cgem{height:30px}
+.compact #board{margin:3px}
+.pager{bottom:6px;padding:3px 6px}
+.pager button{height:26px}
+/* top bar: bigger Chinese, no English under the tabs */
+.pill small{display:none!important}
+.pill{justify-content:center}
+@media (min-width:901px) and (min-height:561px){
+  .notch{padding:5px 14px 7px}
+  .pill{padding:7px 16px}
+  .pill b{font-size:16px;letter-spacing:.06em}
+  .tb{font-size:14px}
+  .brand small{font-size:11px;letter-spacing:.24em}
+}
+.qmenu{position:absolute;z-index:140;width:0;height:0}
+.qmenu::before{content:"";position:absolute;left:-158px;top:-158px;width:316px;height:316px;border-radius:50%;background:var(--glass);opacity:.94;box-shadow:0 18px 40px -12px rgba(60,45,60,.6);animation:qpop .16s ease-out}
+@keyframes qpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:.94}}
+.qmenu .qb{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fffaf5;color:#6a5a62;box-shadow:0 3px 8px rgba(80,60,75,.25);font-size:12px;font-weight:700}
+.qmenu .qb svg{width:22px;height:22px}
+.qmenu .qb.on{background:linear-gradient(145deg,#eba994,#d28672);color:#fff}
+.qmenu .qb.danger{color:#c9705f}
+.qmenu .qc{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;padding:0;border:3px solid #fffaf5;box-shadow:0 0 0 1px rgba(120,100,110,.4)}
+.qmenu .qc.on{box-shadow:0 0 0 3px var(--blue)}
+.qmenu .qx{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:0;padding:0;background:transparent;color:#a4959b;font-size:18px;box-shadow:none}
+.theme-dash .qmenu .qb{background:#102E43;color:#F1F5F4;box-shadow:inset 0 0 0 1px rgba(170,220,230,.2)}
+.theme-dash .qmenu .qb.on{background:#70D6BD;color:#071B2C}
+.theme-dash .qmenu .qc{border-color:#102E43}
 </style>
 </head>
 <body>
@@ -625,7 +707,7 @@ header.top{cursor:auto}
     <div class="tr"><button class="tb" id="shotBtn" title="截取螢幕畫面的一部分，貼到白板"></button><button class="tb" id="layoutBtn"></button><button class="tb" id="setBtn" title="設定"></button><button class="tb" id="nightBtn"></button><button class="tb" id="pipBtn"></button></div>
   </header>
   <aside class="rail"><div class="cap" id="modes"></div><div class="cap" id="acts"></div></aside>
-  <main id="board" class="bg-grid"><div id="widgets" class="wlayer"></div><canvas id="ink"></canvas><div class="pager" id="pager"></div></main>
+  <main id="board" class="bg-grid"><div id="widgets" class="wlayer"></div><canvas id="ink"></canvas><div class="pager" id="pager"></div><button class="zoomchip" id="zoomChip" hidden title="點一下回到 100%"><b>100%</b><span>↺</span></button></main>
   <aside class="side">
     <h3 id="sideTtl">Pen<i>畫筆</i></h3>
     <div class="prev" id="prev"><i></i></div>
@@ -669,6 +751,7 @@ const ICON = {
   sun: I('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
   moon: I('<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>'),
   pin: I('<path d="M12 16.5V21"/><path d="M8.5 3.5h7l-1 6 3 3.5h-11l3-3.5z"/>'),
+  newpage: I('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M12 9v6M9 12h6"/>'),
   back: I('<rect x="4" y="5" width="16" height="13" rx="3"/><path d="M12 9v6M9 12l3 3 3-3"/>')
 };
 const MODES = { hand: ['操作', 'Select'], pen: ['畫筆', 'Pen'], hl: ['螢光筆', 'Marker'], line: ['直線', 'Line'], eraser: ['橡皮擦', 'Eraser'] };
@@ -691,7 +774,7 @@ function clearPage() { // long-press on 清除: everything on this page, recover
 }
 function redo() { if (redoStack.length) { strokes.push(redoStack.pop()); redraw(); } }
 function clearInk() { if (!strokes.length) return; cleared = strokes.splice(0); redraw(); toast('已清除筆跡（按「復原」可以救回來）'); }
-function applyBg() { board.className = (paper === 'none' ? '' : 'bg-' + paper) + (night ? ' night' : ''); }
+function applyBg() { board.className = (paper === 'none' ? '' : 'bg-' + paper) + (night ? ' night' : ''); if (typeof applyView === 'function') try { applyView(); } catch (e) { } }
 
 for (const m in MODES) { const b = h('button', 'rb', ICON[m] + `<span>${MODES[m][0]}</span>`); b.dataset.mode = m; b.title = MODES[m][0] + (m === 'hand' ? '' : '（長按後拖曳可調粗細）'); if (m === 'hand') b.onclick = () => setMode(m); else pressSize(b, m); q('#modes').appendChild(b); }
 [['undo', '復原', undo, ''], ['redo', '重做', redo, ''], ['trash', '清除', clearInk, ' danger']].forEach(([ic, nm, fn, c]) => { const b = h('button', 'rb' + c, ICON[ic] + `<span>${nm}</span>`); b.title = nm; b.onclick = fn; q('#acts').appendChild(b); });
@@ -747,7 +830,7 @@ function pressSize(b, m) {
 }
 function pickColor(c) { color = c; swatches.forEach((x, i) => x.classList.toggle('on', COLORS[i] === c)); drawPrev(); }
 function setMode(m) {
-  mode = m; if (m !== 'hand') lastDraw = m; app.classList.toggle('drawing', m !== 'hand');
+  mode = m; if (m !== 'hand') lastDraw = m; if (m !== 'hand' && typeof deselectPiece === 'function') try { deselectPiece(); } catch (e) { } app.classList.toggle('drawing', m !== 'hand');
   q('#modes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   ink.style.pointerEvents = m === 'hand' ? 'none' : 'auto'; ink.style.cursor = m === 'eraser' ? 'cell' : 'crosshair';
   q('#sideTtl').innerHTML = `${MODES[m][1]}<i>${MODES[m][0]}</i>`; drawPrev();
@@ -768,6 +851,23 @@ function onKey(e) {
   if (e.key === ' ' && !e.repeat && !e.target.closest('button')) { e.preventDefault(); toggleMode(); }
 }
 document.addEventListener('keydown', onKey);
+
+/* ---------- board view: two-finger pinch zooms / pans the whole board ---------- */
+const VIEW = { s: 1, x: 0, y: 0 }; let vpin = null;
+const toWX = cx => (cx - board.getBoundingClientRect().left - VIEW.x) / VIEW.s, toWY = cy => (cy - board.getBoundingClientRect().top - VIEW.y) / VIEW.s;
+function applyView() {
+  board.querySelectorAll('.wlayer').forEach(l => { l.style.transformOrigin = '0 0'; l.style.transform = `translate(${VIEW.x}px,${VIEW.y}px) scale(${VIEW.s})`; });
+  const g = 30 * VIEW.s;
+  board.style.backgroundSize = paper === 'lines' ? `100% ${40 * VIEW.s}px` : `${g}px ${g}px`;
+  board.style.backgroundPosition = paper === 'lines' ? `0 ${VIEW.y}px` : `${VIEW.x}px ${VIEW.y}px`;
+  const z = q('#zoomChip'); if (z) { const id = Math.abs(VIEW.s - 1) < .01 && Math.abs(VIEW.x) < 1 && Math.abs(VIEW.y) < 1; z.hidden = id; z.querySelector('b').textContent = Math.round(VIEW.s * 100) + '%'; }
+  redraw();
+}
+function zoomAt(bx, by, ns) { // bx, by: point in board pixels that stays put
+  ns = Math.max(.4, Math.min(4, ns)); const wx = (bx - VIEW.x) / VIEW.s, wy = (by - VIEW.y) / VIEW.s;
+  VIEW.s = ns; VIEW.x = bx - wx * ns; VIEW.y = by - wy * ns; applyView();
+}
+function resetView() { VIEW.s = 1; VIEW.x = 0; VIEW.y = 0; applyView(); }
 
 /* ---------- ink ---------- */
 let inkTaps = [];
@@ -794,11 +894,32 @@ function drawStroke(s) {
   ctx.beginPath(); tracePath(ctx, p);
   ctx.stroke(); ctx.restore();
 }
-function redraw() { const r = ink.getBoundingClientRect(); ctx.clearRect(0, 0, r.width + 10, r.height + 10); strokes.forEach(drawStroke); }
+function redraw() { const d = win.devicePixelRatio || 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ink.width, ink.height); ctx.setTransform(d * VIEW.s, 0, 0, d * VIEW.s, d * VIEW.x, d * VIEW.y); strokes.forEach(drawStroke); }
 function schedule() { if (rafId) return; rafId = win.requestAnimationFrame(() => { rafId = 0; redraw(); }); }
+let penSeen = false; const routed = new Map();
+{ const sp = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { return sp.call(this, id); } catch (e) { } }; }
+app.addEventListener('pointerdown', e => { if (e.pointerType === 'pen' && !penSeen) { penSeen = true; toast('偵測到感應筆：筆用來寫，手指用來移動、操作工具', 4000); } }, true);
+// a finger on the ink layer is passed to whatever is underneath (tool, piece, button), so it never draws while a pen is around
+function routeFinger(e) {
+  const under = ink.ownerDocument.elementsFromPoint(e.clientX, e.clientY).find(el => el !== ink && board.contains(el) && el !== board && !el.classList.contains('wlayer'));
+  if (!under) return false;
+  const init = { pointerId: e.pointerId, pointerType: 'touch', isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: 1, bubbles: true, cancelable: true, composed: true };
+  routed.set(e.pointerId, { el: under, x: e.clientX, y: e.clientY, t: e.timeStamp });
+  under.dispatchEvent(new PointerEvent('pointerdown', init)); return true;
+}
+// keep feeding the routed element if the browser left the finger captured by the ink layer
+['pointermove', 'pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, e => {
+  const r = routed.get(e.pointerId); if (!r || !e.isTrusted || e.target !== ink || !r.el.isConnected) return;
+  r.el.dispatchEvent(new PointerEvent(type, { pointerId: e.pointerId, pointerType: 'touch', isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: 0, buttons: type === 'pointermove' ? 1 : 0, bubbles: true, cancelable: true, composed: true }));
+}, true));
+document.addEventListener('pointerup', e => {
+  const r = routed.get(e.pointerId); if (!r || !e.isTrusted) return; routed.delete(e.pointerId);
+  if (Math.hypot(e.clientX - r.x, e.clientY - r.y) < 10 && e.timeStamp - r.t < 600 && r.el.isConnected) r.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+}, true);
 ink.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if (cur) return; // a second finger / resting palm doesn't start another stroke
+  if (penSeen && e.pointerType === 'touch' && !(Math.max(e.width || 0, e.height || 0) >= 44)) { e.preventDefault(); routeFinger(e); return; }
+  if (cur || vpin) return; // a second finger / resting palm doesn't start another stroke
   closeTray();
   const stack = ink.ownerDocument.elementsFromPoint(e.clientX, e.clientY);
   const under = stack.find(el => el.classList && el.classList.contains('wx'));
@@ -809,18 +930,55 @@ ink.addEventListener('pointerdown', e => {
     if (tgt) { e.preventDefault(); inkTaps.forEach(t => { const k = strokes.indexOf(t.s); if (k >= 0 && t.s.pts.length <= 4) strokes.splice(k, 1); }); inkTaps = []; redraw(); const wx = tgt.querySelector('.wx'); if (wx) wx.click(); else { tgt.remove(); tgt.dispatchEvent(new Event('removed')); } return; }
   }
   beginStroke(e, mode, e.clientX, e.clientY);
+  if (cur && e.isPrimary && !cur.palm) { const c = cur; lpStart(e, () => { if (cur === c) { const k = strokes.indexOf(c); if (k >= 0) strokes.splice(k, 1); cur = null; clearTimeout(holdT); redraw(); } toggleMode(); }); }
 });
 ink.addEventListener('wheel', e => { const el = ink.ownerDocument.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest && x.closest('.widget')), w = el && el.closest('.widget'); if (!w) return; e.preventDefault(); w._s = Math.max(.5, Math.min(2.6, (w._s || 1) * (e.deltaY < 0 ? 1.07 : 1 / 1.07))); if (Math.abs(w._s - 1) < .03) w._s = 1; place(w); }, { passive: false });
 function beginStroke(e, m, x, y) {
+  if (vpin) return;
   try { ink.setPointerCapture(e.pointerId); } catch (_) {}
-  const r = ink.getBoundingClientRect(), p = [x - r.left, y - r.top];
+  const p = [toWX(x), toWY(y)], contact = e.pointerType === 'touch' ? Math.max(e.width || 0, e.height || 0) : 0, palm = contact >= 44;
+  if (palm) m = 'eraser';
   let c = color, s = size;
   if (m === 'hl') { s = size * 4 + 6; if (c === PLUM) c = '#f9d65c'; }
   if (m === 'eraser') s = elev * 6 + 10;
-  cur = { mode: m, color: c, size: s, pts: m === 'line' ? [p, p] : [p] };
+  if (palm) s = Math.max(s, contact * 1.3 / VIEW.s);
+  cur = { mode: m, color: c, size: s, palm, pts: m === 'line' ? [p, p] : [p] };
   strokes.push(cur); redoStack.length = 0; inkTaps.push({ t: e.timeStamp, x: e.clientX, y: e.clientY, s: cur }); schedule();
 }
+/* ---------- quick ring menu (two fingers held still) ---------- */
+const qhold = { t: 0, starts: null }; let qmenu = null;
+function closeQuick() { if (qmenu) { qmenu.remove(); qmenu = null; } }
+function openQuick(cx, cy) {
+  closeQuick(); closeTray(); const fr = app.getBoundingClientRect(), R = 118, Rc = 62;
+  const m = h('div', 'qmenu'); qmenu = m;
+  const x = Math.max(R + 34, Math.min(fr.width - R - 34, cx - fr.left)), y = Math.max(R + 34, Math.min(fr.height - R - 34, cy - fr.top));
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+  const acts = [
+    ['hand', '操作', () => setMode('hand')], ['pen', '畫筆', () => setMode('pen')], ['hl', '螢光筆', () => setMode('hl')], ['line', '直線', () => setMode('line')],
+    ['eraser', '橡皮擦', () => setMode('eraser')], ['undo', '復原', () => undo()], ['trash', '清除', () => clearInk()], ['newpage', '新頁', () => addPages(1)]
+  ];
+  acts.forEach(([ic, nm, fn], i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / acts.length, b = h('button', 'qb' + (mode === ic ? ' on' : '') + (ic === 'trash' ? ' danger' : ''), ICON[ic] + `<span>${nm}</span>`);
+    b.style.left = (R * Math.cos(a)) + 'px'; b.style.top = (R * Math.sin(a)) + 'px'; b.onclick = e => { e.stopPropagation(); closeQuick(); fn(); }; m.appendChild(b);
+  });
+  COLORS.forEach((c, i) => {
+    const a = -Math.PI / 2 + (i + .5) * 2 * Math.PI / COLORS.length, d = h('button', 'qc' + (color === c ? ' on' : '')); d.style.background = c;
+    d.style.left = (Rc * Math.cos(a)) + 'px'; d.style.top = (Rc * Math.sin(a)) + 'px'; d.onclick = e => { e.stopPropagation(); closeQuick(); pickColor(c); if (mode === 'hand' || mode === 'eraser') setMode(lastDraw); }; m.appendChild(d);
+  });
+  const x0 = h('button', 'qx', '✕'); x0.onclick = e => { e.stopPropagation(); closeQuick(); }; m.appendChild(x0);
+  app.appendChild(m);
+}
+app.addEventListener('pointerdown', e => { if (qmenu && !qmenu.contains(e.target)) closeQuick(); }, true);
+
 /* ---------- quick switching between 操作 and 畫筆 ---------- */
+const lp = { t: 0, x: 0, y: 0, ring: null };
+function lpStart(e, onFire) {
+  lpCancel(); lp.x = e.clientX; lp.y = e.clientY; const fr = app.getBoundingClientRect();
+  lp.ring = h('div', 'lpring'); lp.ring.style.left = (e.clientX - fr.left) + 'px'; lp.ring.style.top = (e.clientY - fr.top) + 'px'; app.appendChild(lp.ring);
+  lp.t = setTimeout(() => { const r = lp.ring; lp.ring = null; lp.t = 0; if (r) { r.classList.add('done'); setTimeout(() => r.remove(), 380); } onFire(); }, 620);
+}
+function lpMove(e) { if (lp.t && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) lpCancel(); }
+function lpCancel() { clearTimeout(lp.t); lp.t = 0; if (lp.ring) { lp.ring.remove(); lp.ring = null; } }
 function toggleMode() { setMode(mode === 'hand' ? lastDraw : 'hand'); toast(mode === 'hand' ? '👆 操作' : `✏️ ${MODES[mode][0]}`, 900); }
 // (a) in 操作 mode, dragging on an empty part of the board simply draws with the last pen
 let emptyDrag = null;
@@ -828,28 +986,58 @@ board.addEventListener('pointerdown', e => {
   if (mode !== 'hand' || cur || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (e.target !== wl && e.target !== board) return;
   emptyDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if (e.isPrimary && !(penSeen && e.pointerType === 'touch')) lpStart(e, () => { emptyDrag = null; toggleMode(); });
 });
 board.addEventListener('pointermove', e => {
-  if (!emptyDrag || e.pointerId !== emptyDrag.id) return;
-  if (Math.hypot(e.clientX - emptyDrag.x, e.clientY - emptyDrag.y) < 6) return;
+  if (!emptyDrag || e.pointerId !== emptyDrag.id) return; lpMove(e);
+  if (penSeen && e.pointerType === 'touch' && !(Math.max(e.width || 0, e.height || 0) >= 44)) { emptyDrag = null; lpCancel(); return; } // fingers never draw once a pen is in use
+  if (Math.hypot(e.clientX - emptyDrag.x, e.clientY - emptyDrag.y) < 6) return; lpCancel();
   const d = emptyDrag; emptyDrag = null; if (mode !== 'hand' || cur || twoTap.n > 1) return;
   beginStroke(e, lastDraw, d.x, d.y);
 });
-['pointerup', 'pointercancel'].forEach(t => board.addEventListener(t, e => { if (emptyDrag && e.pointerId === emptyDrag.id) emptyDrag = null; }));
+['pointerup', 'pointercancel'].forEach(t => board.addEventListener(t, e => { if (emptyDrag && e.pointerId === emptyDrag.id) { emptyDrag = null; lpCancel(); } }));
 // (b) two-finger tap on the board, or (c) right-click, flips between 操作 and the pen
 const twoTap = { n: 0, max: 0, t0: 0, moved: false, onTool: false, s0: 0, pos: new Map() };
+{
+  const tp = new Map(), mid = () => { const [a, b] = [...tp.values()], r = board.getBoundingClientRect(); return { d: Math.max(10, Math.hypot(b[0] - a[0], b[1] - a[1])), x: (a[0] + b[0]) / 2 - r.left, y: (a[1] + b[1]) / 2 - r.top }; };
+  board.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isTrusted) return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (tp.size === 2 && !twoTap.onTool && !(e.target.closest && e.target.closest('.widget,.piece,.pager,.zoomchip'))) {
+      if (cur) { const k = strokes.indexOf(cur); if (k >= 0) strokes.splice(k, 1); cur = null; clearTimeout(holdT); } // drop what the first finger started
+      emptyDrag = null; lpCancel(); const m = mid(); vpin = { ...m, s0: VIEW.s, x0: VIEW.x, y0: VIEW.y }; e.preventDefault(); redraw();
+      const starts = [...tp.values()].map(p => p.slice()), rb = board.getBoundingClientRect(); clearTimeout(qhold.t);
+      qhold.starts = starts; qhold.t = setTimeout(() => { // two fingers held still: open the quick ring right there
+        if (!vpin || tp.size !== 2) return; const v = vpin; vpin = null; VIEW.s = v.s0; VIEW.x = v.x0; VIEW.y = v.y0; applyView(); openQuick(rb.left + v.x, rb.top + v.y);
+      }, 520);
+    }
+  }, true);
+  board.addEventListener('pointermove', e => {
+    if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (qhold.t && qhold.starts && [...tp.values()].some((p, i) => qhold.starts[i] && Math.hypot(p[0] - qhold.starts[i][0], p[1] - qhold.starts[i][1]) > 14)) { clearTimeout(qhold.t); qhold.t = 0; }
+    if (!vpin || tp.size < 2) return;
+    const m = mid(), ns = Math.max(.4, Math.min(4, vpin.s0 * m.d / vpin.d)), wx = (vpin.x - vpin.x0) / vpin.s0, wy = (vpin.y - vpin.y0) / vpin.s0;
+    VIEW.s = Math.abs(ns - 1) < .04 ? 1 : ns; VIEW.x = m.x - wx * VIEW.s; VIEW.y = m.y - wy * VIEW.s; applyView();
+  }, true);
+  const tend = e => { if (!tp.delete(e.pointerId)) return; if (tp.size < 2) { vpin = null; clearTimeout(qhold.t); qhold.t = 0; } };
+  board.addEventListener('pointerup', tend, true); board.addEventListener('pointercancel', tend, true);
+  // mouse: wheel over an empty part of the board zooms around the cursor
+  board.addEventListener('wheel', e => {
+    if (e.defaultPrevented || (e.target.closest && e.target.closest('.widget,.piece,.pager,.zoomchip'))) return;
+    e.preventDefault(); const r = board.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, VIEW.s * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+}
 board.addEventListener('pointerdown', e => {
-  if (e.pointerType !== 'touch') return;
+  if (e.pointerType !== 'touch' || !e.isTrusted) return;
   if (twoTap.n === 0) { twoTap.max = 0; twoTap.t0 = e.timeStamp; twoTap.moved = false; twoTap.onTool = false; twoTap.s0 = strokes.length; }
-  twoTap.n++; twoTap.max = Math.max(twoTap.max, twoTap.n); twoTap.pos.set(e.pointerId, [e.clientX, e.clientY]);
+  twoTap.pos.set(e.pointerId, [e.clientX, e.clientY]); twoTap.n = twoTap.pos.size; twoTap.max = Math.max(twoTap.max, twoTap.n);
   if (e.target.closest && e.target.closest('.widget,.piece,.pager')) twoTap.onTool = true;
 }, true);
 board.addEventListener('pointermove', e => { const p = twoTap.pos.get(e.pointerId); if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 14) twoTap.moved = true; }, true);
 const twoEnd = e => {
   if (!twoTap.pos.delete(e.pointerId)) return; twoTap.n = twoTap.pos.size; if (twoTap.n) return;
-  if (twoTap.max === 2 && !twoTap.moved && !twoTap.onTool && e.timeStamp - twoTap.t0 < 450) {
+  if (twoTap.max === 2 && !twoTap.moved && e.timeStamp - twoTap.t0 < 450) {
     if (strokes.length > twoTap.s0) { strokes.length = twoTap.s0; cur = null; redraw(); } // drop the dots the two fingers left
-    toggleMode();
+    if (e.timeStamp - (twoTap.last || -1e9) < 500) { twoTap.last = 0; undo(); toast('↶ 復原', 800); } else twoTap.last = e.timeStamp;
   }
 };
 board.addEventListener('pointerup', twoEnd, true); board.addEventListener('pointercancel', twoEnd, true);
@@ -857,12 +1045,12 @@ let lastPT = 'mouse'; app.addEventListener('pointerdown', e => { lastPT = e.poin
 app.addEventListener('contextmenu', e => { e.preventDefault(); if (lastPT === 'mouse' && board.contains(e.target) && !e.target.closest('.widget,.piece,.pager')) toggleMode(); });
 app.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input')) e.preventDefault(); });
 ink.addEventListener('pointermove', e => {
-  if (!cur) return;
-  if (cur.mode === 'line') { let x = e.offsetX, y = e.offsetY; if (e.shiftKey) { const [x0, y0] = cur.pts[0]; if (Math.abs(x - x0) > Math.abs(y - y0)) y = y0; else x = x0; } cur.pts[1] = [x, y]; }
+  lpMove(e); if (!cur) return;
+  if (cur.mode === 'line') { let x = toWX(e.clientX), y = toWY(e.clientY); if (e.shiftKey) { const [x0, y0] = cur.pts[0]; if (Math.abs(x - x0) > Math.abs(y - y0)) y = y0; else x = x0; } cur.pts[1] = [x, y]; }
   else {
     const r = ink.getBoundingClientRect(), evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e], c = cur;
     (evs.length ? evs : [e]).forEach(ev => {
-      const raw = [ev.clientX - r.left, ev.clientY - r.top];
+      const raw = [toWX(ev.clientX), toWY(ev.clientY)];
       if (c.snap) { c.pts[1] = straighten(c.pts[0], raw); c.raw = raw; return; }
       if (c.mode === 'eraser') { c.pts.push(raw); return; }
       // stabiliser: the drawn point trails the pen a little, which irons out hand jitter
@@ -885,7 +1073,7 @@ function holdSnap(c) {
   c.snap = true; c.pts = [a, straighten(a, b)]; redraw();
 }
 const endStroke = () => {
-  clearTimeout(holdT);
+  clearTimeout(holdT); lpCancel();
   if (cur && !cur.snap && cur.raw && cur.mode !== 'eraser' && cur.mode !== 'line') { const l = cur.pts[cur.pts.length - 1]; if (Math.hypot(cur.raw[0] - l[0], cur.raw[1] - l[1]) > 0.5) cur.pts.push(cur.raw);
     if (cur.pts.length > 4) cur.pts = cur.pts.map((q, i, P) => i === 0 || i === P.length - 1 ? q : [(P[i - 1][0] + 2 * q[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * q[1] + P[i + 1][1]) / 4]);
     schedule(); }
@@ -912,7 +1100,7 @@ function dragify(w, handle) {
     if (e.target.closest('button,input,select,.nodrag')) return;
     e.preventDefault(); front(w); handle.setPointerCapture(e.pointerId);
     const sx = e.clientX, sy = e.clientY, ox = w._x, oy = w._y;
-    const mv = ev => { w._x = ox + ev.clientX - sx; w._y = oy + ev.clientY - sy; place(w); };
+    const mv = ev => { w._x = ox + (ev.clientX - sx) / VIEW.s; w._y = oy + (ev.clientY - sy) / VIEW.s; place(w); };
     const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
     handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
   });
@@ -952,7 +1140,7 @@ function pinchify(w) {
     e.stopPropagation(); const t = two();
     w._s = Math.max(.5, Math.min(2.6, pin.s0 * t.d / pin.d)); if (Math.abs(w._s - 1) < .04) w._s = 1;
     if (w.classList.contains('bare')) w._a = (((Math.round(pin.r0 + t.ang - pin.ang)) % 360) + 360) % 360;
-    w._x = pin.x0 + t.mx - pin.mx; w._y = pin.y0 + t.my - pin.my; place(w);
+    w._x = pin.x0 + (t.mx - pin.mx) / VIEW.s; w._y = pin.y0 + (t.my - pin.my) / VIEW.s; place(w);
   }, true);
   const end = e => { if (!pts.delete(e.pointerId)) return; if (pin) { pin = null; blockT = e.timeStamp; } };
   w.addEventListener('pointerup', end, true); w.addEventListener('pointercancel', end, true);
@@ -979,9 +1167,9 @@ function addWidget(title, body, { bare = false } = {}) {
   w.addEventListener('wheel', e => { e.preventDefault(); w._s = Math.max(.5, Math.min(2.6, (w._s || 1) * (e.deltaY < 0 ? 1.07 : 1 / 1.07))); if (Math.abs(w._s - 1) < .03) w._s = 1; place(w); }, { passive: false });
   tripleTap(w, e => !e.target.closest('button,input,select,.nodrag,.chip,.snum'), () => closeThing(w));
   wl.appendChild(w);
-  const br = board.getBoundingClientRect(), off = (spawn++ % 6) * 26;
-  w._x = Math.max(10, Math.min(br.width - w.offsetWidth - 10, (br.width - w.offsetWidth) / 2 - 50 + off));
-  w._y = Math.max(16, Math.min(br.height - w.offsetHeight - 10, (br.height - w.offsetHeight) / 2 - 40 + off));
+  const br = board.getBoundingClientRect(), off = (spawn++ % 6) * 26, vw = br.width / VIEW.s, vh = br.height / VIEW.s, L = -VIEW.x / VIEW.s, T = -VIEW.y / VIEW.s;
+  w._x = L + Math.max(10, Math.min(vw - w.offsetWidth - 10, (vw - w.offsetWidth) / 2 - 50 + off));
+  w._y = T + Math.max(16, Math.min(vh - w.offsetHeight - 10, (vh - w.offsetHeight) / 2 - 40 + off));
   place(w); front(w); setMode('hand'); return w;
 }
 function localPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -1330,24 +1518,46 @@ function makePiece(owner, el, x, y, opt = {}) {
   const begin = (e, force) => {
     try { el.setPointerCapture(e.pointerId); } catch (_) {} el.style.zIndex = ++zTop;
     const sx = e.clientX, sy = e.clientY, ox = el._x, oy = el._y, t0 = e.timeStamp; let moved = !!force; if (moved) el.classList.add('lift');
-    const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) > 4) { moved = true; el.classList.add('lift'); } if (!moved) return; el._x = ox + dx; el._y = oy + dy; put(); { const o = own(); o && o.classList.toggle('drop', over(ev)); } };
+    const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) > 4) { moved = true; el.classList.add('lift'); } if (!moved) return; el._x = ox + dx / VIEW.s; el._y = oy + dy / VIEW.s; put(); { const o = own(); o && o.classList.toggle('drop', over(ev)); } };
     const up = ev => {
       el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); { const o = own(); o && o.classList.remove('drop'); } el.classList.remove('lift');
-      if (!moved) { if (ev.timeStamp - t0 < 400 && opt.onTap) opt.onTap(ev); return; }
+      if (!moved) { if (ev.timeStamp - t0 < 400 && !el.classList.contains('shape')) selectPiece(el); return; }
       if (over(ev)) { el.remove(); opt.onChange && opt.onChange(); return; }
-      const bw = board.clientWidth, bh = board.clientHeight; el._x = Math.max(-el.offsetWidth + 30, Math.min(bw - 30, el._x)); el._y = Math.max(0, Math.min(bh - 30, el._y));
-      if (opt.snap) { el._x = Math.round(el._x / 30) * 30; el._y = Math.round(el._y / 30) * 30; } put();
+      const bw = board.clientWidth, bh = board.clientHeight, L = -VIEW.x / VIEW.s, T = -VIEW.y / VIEW.s; el._x = Math.max(L - el.offsetWidth + 30, Math.min(L + bw / VIEW.s - 30, el._x)); el._y = Math.max(T, Math.min(T + bh / VIEW.s - 30, el._y));
+      if (opt.snap) { el._x = Math.round(el._x / 30) * 30; el._y = Math.round(el._y / 30) * 30; } put(); if (selPiece === el) posRot();
     };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   };
   el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); begin(e); });
-  el._begin = begin; el._put = put;
+  el._begin = begin; el._put = put; el._turn = opt.onTap || null; el._rot = 0;
   return el;
 }
+// selection + rotate handle for pieces (積木、花片、錢幣、位值積木…)
+let selPiece = null; const rotH = h('div', 'rotH'); rotH.innerHTML = '⟳'; rotH.title = '拖曳旋轉・點一下轉 90°';
+function posRot() { if (!selPiece) return; const el = selPiece; rotH.style.left = (el._x + el.offsetWidth / 2 - 17) + 'px'; rotH.style.top = (el._y - 46) + 'px'; rotH.style.zIndex = zTop + 1; }
+function selectPiece(el) {
+  if (selPiece && selPiece !== el) selPiece.classList.remove('sel');
+  selPiece = el; el.classList.add('sel'); (el.parentNode || wl).appendChild(rotH); rotH.hidden = false; posRot();
+}
+function deselectPiece() { if (selPiece) selPiece.classList.remove('sel'); selPiece = null; rotH.hidden = true; rotH.remove(); }
+function applyRot(el) { el.style.transform = el._rot ? `rotate(${el._rot}deg)` : ''; }
+rotH.addEventListener('pointerdown', e => {
+  const el = selPiece; if (!el) return; e.preventDefault(); e.stopPropagation(); rotH.setPointerCapture(e.pointerId);
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ang = ev => Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+  const a0 = ang(e), r0 = el._rot, sx = e.clientX, sy = e.clientY; let moved = false;
+  const mv = ev => { if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; moved = true; el._rot = ((Math.round((r0 + ang(ev) - a0) / 15) * 15) % 360 + 360) % 360; applyRot(el); };
+  const up = () => {
+    rotH.removeEventListener('pointermove', mv); rotH.removeEventListener('pointerup', up); rotH.removeEventListener('pointercancel', up);
+    if (!moved) { if (el._turn && !el._rot) el._turn({ clientX: r.left + 15 * VIEW.s, clientY: r.top + 15 * VIEW.s }); else { el._rot = (el._rot + 90) % 360; applyRot(el); } }
+    posRot();
+  };
+  rotH.addEventListener('pointermove', mv); rotH.addEventListener('pointerup', up); rotH.addEventListener('pointercancel', up);
+});
+board.addEventListener('pointerdown', e => { if (selPiece && e.target !== rotH && !(e.target.closest && e.target.closest('.piece') === selPiece)) deselectPiece(); }, true);
 function spawnAt(card, row, w, snap) {
-  const bw = board.clientWidth, bh = board.clientHeight; let x = card._x + 6, y = card._y + card.offsetHeight + 14 + row * 38;
-  if (y > bh - 50) { y = Math.max(10, card._y - 46 - row * 38); }
-  x = Math.max(6, Math.min(bw - w - 6, x)); y = Math.max(6, Math.min(bh - 40, y));
+  const L = -VIEW.x / VIEW.s, T = -VIEW.y / VIEW.s, bw = L + board.clientWidth / VIEW.s, bh = T + board.clientHeight / VIEW.s; let x = card._x + 6, y = card._y + card.offsetHeight * (card._s || 1) + 14 + row * 38;
+  if (y > bh - 50) { y = Math.max(T + 10, card._y - 46 - row * 38); }
+  x = Math.max(L + 6, Math.min(bw - w - 6, x)); y = Math.max(T + 6, Math.min(bh - 40, y));
   return snap ? [Math.round(x / 30) * 30, Math.round(y / 30) * 30] : [x, y];
 }
 /* long-press a chip, slide left/right = which one, up/down = how many */
@@ -1386,7 +1596,7 @@ function pressPick(row, max, preview, commit, dragOut) {
 function rods() {
   const COL = ['#fbfbf7', '#e5484d', '#8fd14f', '#a05cc5', '#f7d038', '#2f8f5b', '#33302e', '#8a5a34', '#3d7fe0', '#f08a24'];
   const wrap = h('div'), row = h('div', 'chips'), foot = h('div', 'pfoot', '<label><input type="checkbox"> 數字</label><b class="cnt">共 0 根</b><button>清空</button>');
-  const hint = h('div', 'phint', '把色塊直接拖出來・點積木轉向・拖回這裡收起<br>長按色塊再滑動，可一次取多根・關掉視窗積木會留著');
+  const hint = h('div', 'phint', '把色塊直接拖出來・點一下積木出現 ⟳ 可旋轉・拖回這裡收起<br>長按色塊再滑動，可一次取多根・關掉視窗積木會留著');
   wrap.append(row, foot, hint); const live = () => [...wl.querySelectorAll('.rod')], chk = foot.querySelector('input'); let n = 0;
   const cnt = () => { const ps = live(); foot.querySelector('.cnt').textContent = `共 ${ps.length} 根・總長 ${ps.reduce((a, p) => a + p._L, 0)}`; };
   COL.forEach((c, i) => { const b = h('button', 'chip', i + 1); b.style.background = c; if ([1, 3, 5, 6, 7, 8].includes(i)) b.style.color = '#fff'; row.appendChild(b); });
@@ -1398,7 +1608,7 @@ function rods() {
       el._x += wasV ? -k * 30 : k * 30; el._y += wasV ? k * 30 : -k * 30; el._y = Math.max(0, el._y); el._put();
     } }); cnt(); return el;
   };
-  const out = (i, e) => { const br = board.getBoundingClientRect(), el = one(i, e.clientX - br.left - (i + 1) * 15, e.clientY - br.top - 15); el._begin(e, true); };
+  const out = (i, e) => { const br = board.getBoundingClientRect(), el = one(i, toWX(e.clientX) - (i + 1) * 15, toWY(e.clientY) - 15); el._begin(e, true); };
   pressPick(row, 10, (i, k) => [`<i style="width:${Math.max(10, (i + 1) * 5.4)}px;height:12px;border-radius:3px;background:${COL[i]};border:1px solid rgba(60,30,40,.35)"></i>`, `${i + 1} 號積木`], (i, k) => {
     const L = i + 1;
     const [x0, y0] = spawnAt(w, 0, L * 30, true), fit = Math.max(1, Math.floor((board.clientHeight - y0 - 6) / 30));
@@ -1434,7 +1644,7 @@ function counters() {
     if (k > 1 && col) { n++; col = 0; }
     for (let j = 0; j < k; j++) { const el = h('div', 'flower', flowerSVG(COL[i], 40)); makePiece(() => FLOWERS.card, el, x0 + col * 42 + (col >= 5 ? 10 : 0), y0 + (n % fit) * 44, { onChange: chg }); if (++col === 10) { col = 0; n++; } }
     cnt();
-  }, (i, e) => { const br = board.getBoundingClientRect(), el = h('div', 'flower', flowerSVG(COL[i], 40)); makePiece(() => FLOWERS.card, el, e.clientX - br.left - 20, e.clientY - br.top - 20, { onChange: chg }); cnt(); el._begin(e, true); });
+  }, (i, e) => { const br = board.getBoundingClientRect(), el = h('div', 'flower', flowerSVG(COL[i], 40)); makePiece(() => FLOWERS.card, el, toWX(e.clientX) - 20, toWY(e.clientY) - 20, { onChange: chg }); cnt(); el._begin(e, true); });
   const clear = () => { live().forEach(p => p.remove()); n = 0; col = 0; cnt(); };
   foot.querySelector('.clr').onclick = clear;
   const w = addWidget(PI('counters', 24) + '花片', wrap); FLOWERS.card = w; FLOWERS.cnt = cnt; cnt();
@@ -1457,7 +1667,7 @@ function blockEl(k) {
 }
 function blocks() {
   const wrap = h('div'), row = h('div', 'chips'), foot = h('div', 'pfoot', '<b class="cnt"></b><button class="clr">清空</button>');
-  wrap.append(row, foot, tip('把積木直接拖出來・拖回這裡或連點兩下收起<br>長按再往上滑，可一次取多個・點一下長條可轉向'));
+  wrap.append(row, foot, tip('把積木直接拖出來・拖回這裡或連點兩下收起<br>長按再往上滑，可一次取多個・點一下積木出現 ⟳ 可旋轉'));
   BVAL.forEach((v, i) => { const b = h('button', 'chip bchip', v); b.style.background = BCOL[i]; row.appendChild(b); });
   const live = () => [...wl.querySelectorAll('.bt')], chg = () => BLOCKS.cnt && BLOCKS.cnt(); let batch = 0;
   const cnt = () => { const ps = live(), n = k => ps.filter(p => p._v === BVAL[k]).length; foot.querySelector('.cnt').textContent = ps.length ? `表示的數：${ps.reduce((a, p) => a + p._v, 0)}` : '表示的數：—'; foot.querySelector('.cnt').title = `千 ${n(3)}・百 ${n(2)}・十 ${n(1)}・個 ${n(0)}`; };
@@ -1466,7 +1676,7 @@ function blocks() {
     const [x0, y0] = spawnAt(w, 0, 200, false), bx = x0 + (batch++ % 4) * 34;
     for (let j = 0; j < k; j++) { const o = [[(j % 10) * (BU + 3), Math.floor(j / 10) * (BU + 3)], [0, j * (BU + 3)], [j * 18, j * 18], [j * 26, j * 26]][i]; put(i, Math.min(bx + o[0], board.clientWidth - 40), Math.min(y0 + o[1], board.clientHeight - 40)); }
     cnt();
-  }, (i, e) => { const br = board.getBoundingClientRect(), half = [6, 60, 60, 80][i], el = put(i, e.clientX - br.left - half, e.clientY - br.top - [6, 6, 60, 80][i]); cnt(); el._begin(e, true); });
+  }, (i, e) => { const br = board.getBoundingClientRect(), half = [6, 60, 60, 80][i], el = put(i, toWX(e.clientX) - half, toWY(e.clientY) - [6, 6, 60, 80][i]); cnt(); el._begin(e, true); });
   foot.querySelector('.clr').onclick = () => { live().forEach(p => p.remove()); batch = 0; cnt(); };
   const w = addWidget(PI('blocks', 24) + '位值積木', wrap); BLOCKS.card = w; BLOCKS.cnt = cnt; cnt();
   w.addEventListener('closed', () => { if (BLOCKS.card === w) { BLOCKS.card = null; BLOCKS.cnt = null; } });
@@ -1500,7 +1710,7 @@ function money() {
     const [x0, y0] = spawnAt(w, 0, 260, false), s = MSTY[i], bx = x0 + (batch % 3) * 26, by = y0 + (batch++ % 3) * 18;
     for (let j = 0; j < k; j++) { const o = s.d ? [(j % 10) * (s.d + 4), Math.floor(j / 10) * (s.d + 4)] : [(j % 5) * 22, (j % 5) * 16 + Math.floor(j / 5) * 70]; put(i, Math.min(bx + o[0], board.clientWidth - 60), Math.min(by + o[1], board.clientHeight - 50)); }
     cnt();
-  }, (i, e) => { const br = board.getBoundingClientRect(), s = MSTY[i], el = put(i, e.clientX - br.left - (s.d || s.w) / 2, e.clientY - br.top - (s.d || s.h) / 2); cnt(); el._begin(e, true); });
+  }, (i, e) => { const br = board.getBoundingClientRect(), s = MSTY[i], el = put(i, toWX(e.clientX) - (s.d || s.w) / 2, toWY(e.clientY) - (s.d || s.h) / 2); cnt(); el._begin(e, true); });
   foot.querySelector('.clr').onclick = () => { live().forEach(p => p.remove()); batch = 0; cnt(); };
   const w = addWidget(PI('money', 24) + '錢幣', wrap); MONEY.card = w; MONEY.cnt = cnt; cnt();
   w.addEventListener('closed', () => { if (MONEY.card === w) { MONEY.card = null; MONEY.cnt = null; } });
@@ -1641,7 +1851,7 @@ function shapes() {
   foot.querySelector('.clr').onclick = () => { live().forEach(e => e.remove()); n = 0; };
   pressPick(row, 6, i => [shapeIcon(SHP_KEYS[i], 46), SHP[SHP_KEYS[i]].name], (i, k) => {
     for (let j = 0; j < k; j++, n++) { const [x0, y0] = spawnAt(w, 0, 200, true); makeShape(SHP_KEYS[i], Math.min(x0 + 60 + (n % 4) * 60, G30(board.clientWidth - 240)), Math.min(y0 + 30 + (n % 4) * 30, G30(board.clientHeight - 180))); }
-  }, (i, e) => { const br = board.getBoundingClientRect(), t = SHP_KEYS[i], el = makeShape(t, e.clientX - br.left - (t === 'circ' ? 0 : 75), e.clientY - br.top - (t === 'circ' ? 0 : 60)); el._begin(e, true); });
+  }, (i, e) => { const br = board.getBoundingClientRect(), t = SHP_KEYS[i], el = makeShape(t, toWX(e.clientX) - (t === 'circ' ? 0 : 75), toWY(e.clientY) - (t === 'circ' ? 0 : 60)); el._begin(e, true); });
   const w = addWidget(PI('shapes', 24) + '圖形', wrap); SHAPES.card = w; w.addEventListener('closed', () => { if (SHAPES.card === w) SHAPES.card = null; });
 }
 
@@ -1676,6 +1886,7 @@ function PI(name, size = 30) {
     case 'picker': o = fan(24, 24, 20, 10, [pe2, pe3, pe4]) + fan(24, 24, 14.5, 10, [cr, cr2]) + '<text x="24" y="30" text-anchor="middle" font-size="17" font-weight="800" fill="#5a4a55" font-family="sans-serif">7</text>'; break;
     case 'shot': o = box(4, 8, 40, 26, bl3, bl4) + box(8, 12, 32, 18, cr, cr2) + p('20,34 28,34 31,41 17,41', dk) + p('12,26 20,18 25,23 29,20 36,26', pe3) + p('30,15 33,18 30,21 27,18', ye2); break;
     case 'full': o = box(5, 8, 38, 32, cr, cr2) + box(5, 8, 38, 7, bl2, bl4) + box(5, 16, 8, 24, pe2, pe3) + box(33, 16, 10, 24, gr1, gr2); break;
+    case 'fullscreen': o = box(6, 9, 36, 30, cr, cr2) + p('6,9 15,9 6,18', bl4) + p('42,9 33,9 42,18', bl4) + p('6,39 15,39 6,30', pe4) + p('42,39 33,39 42,30', pe4); break;
     case 'compact': o = box(5, 8, 38, 32, cr, cr2) + box(5, 8, 38, 7, bl2, bl4) + p('12,22 12,34 20,28', pe3) + p('36,22 36,34 28,28', pe4); break;
     case 'timer': o = box(20.5, 3, 7, 5, dk, dk) + fan(24, 27, 17, 10, [bl2, bl3, bl4]) + fan(24, 27, 12.5, 10, [cr, cr2]) + ln(24, 27, 30, 20, 2.6, pe4); break;
     case 'p_none': o = page(); break;
@@ -1801,12 +2012,12 @@ function savePage() { const p = pages[pi]; p.strokes = strokes.slice(); p.redo =
 function loadPage(i) {
   pages.forEach((p, j) => p.layer.style.display = j === i ? '' : 'none'); pi = i; const p = pages[i];
   strokes.length = 0; strokes.push(...p.strokes); redoStack.length = 0; redoStack.push(...p.redo); cleared = p.cleared; wl = p.layer; inkTaps = [];
-  closeTray(); redraw(); updPager();
+  closeTray(); deselectPiece(); redraw(); updPager();
 }
 function gotoPage(i) { if (i < 0 || i >= pages.length || i === pi) return; savePage(); loadPage(i); }
 function addPages(k) {
   savePage();
-  for (let j = 0; j < k; j++) { const layer = h('div', 'wlayer'); layer.style.display = 'none'; board.insertBefore(layer, ink); pages.splice(pi + 1 + j, 0, { layer, strokes: [], redo: [], cleared: null }); }
+  for (let j = 0; j < k; j++) { const layer = h('div', 'wlayer'); layer.style.display = 'none'; board.insertBefore(layer, ink); applyView(); pages.splice(pi + 1 + j, 0, { layer, strokes: [], redo: [], cleared: null }); }
   loadPage(pi + 1); toast(`已新增 ${k} 頁，現在在第 ${pi + 1} 頁（共 ${pages.length} 頁）`, 2200);
 }
 let delArm = 0;
@@ -1840,10 +2051,10 @@ function strokeOn(c, s) {
 function domImage(p, W, H, sc) {
   return new Promise((res, rej) => {
     const shell = board.cloneNode(false); shell.style.cssText = `position:relative;margin:0;width:${W}px;height:${H}px;border-radius:0;border:0;box-shadow:none;overflow:hidden`;
-    const lay = p.layer.cloneNode(true); lay.style.display = ''; shell.appendChild(lay);
+    const lay = p.layer.cloneNode(true); lay.style.display = ''; lay.style.transform = ''; shell.appendChild(lay);
     const a = p.layer.querySelectorAll('input'), b = lay.querySelectorAll('input'); a.forEach((x, i) => { if (x.type === 'checkbox') x.checked ? b[i].setAttribute('checked', '') : b[i].removeAttribute('checked'); else b[i].setAttribute('value', x.value); });
     const wrapEl = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'), st = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
-    st.textContent = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n*{transition:none!important}.hd,.grip,.float-btns{display:none!important}'; wrapEl.append(st, shell);
+    st.textContent = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n') + '\n*{transition:none!important}.hd,.grip,.float-btns,.rotH{display:none!important}.piece.sel{outline:none!important}'; wrapEl.append(st, shell);
     const xml = new XMLSerializer().serializeToString(wrapEl);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * sc}" height="${H * sc}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
     const img = new Image(); img.onload = () => res(img); img.onerror = () => rej(new Error('svg')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -1941,7 +2152,7 @@ applyTheme(theme);
 const shotBtn = q('#shotBtn'); shotBtn.innerHTML = I('<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><circle cx="12" cy="12" r="3"/>') + '<span>截圖</span>'; shotBtn.onclick = () => screenshot();
 const setBtn = q('#setBtn'); setBtn.innerHTML = I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>') + '<span>設定</span>';
 const swatch = c => `<svg class="pi" width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="${c[0]}" stroke="rgba(120,120,130,.35)"/><path d="M24 4a20 20 0 0 1 17.3 30L24 24z" fill="${c[1]}"/><path d="M41.3 34A20 20 0 0 1 6.7 34L24 24z" fill="${c[2]}"/></svg>`;
-setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('full', 42), nm: '完整', en: 'Full', on: !compactPref, fn: () => setLayout(false) }, { ic: PI('compact', 42), nm: '精簡', en: 'Compact', on: compactPref, fn: () => setLayout(true) }]), () => {
+setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('full', 42), nm: '完整', en: 'Full', on: !compactPref, fn: () => setLayout(false) }, { ic: PI('compact', 42), nm: '精簡', en: 'Compact', on: compactPref, fn: () => setLayout(true) }, { ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }]), () => {
   const c = h('div', 'mcredit', `<em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 粉專留言</a>`);
   c.addEventListener('pointerdown', e => e.stopPropagation()); menu.appendChild(c);
 }); };
@@ -1957,30 +2168,35 @@ function updLayoutBtn() { const c = app.classList.contains('compact'); layoutBtn
 layoutBtn.onclick = () => { const to = !app.classList.contains('compact'); if (pipWin) setCompact(to); else setLayout(to); };
 updLayoutBtn();
 // colour: one dot; press it and slide across the strip to pick (a plain tap goes to the next colour)
-const cclr = h('button', 'cclr', '<i></i>'); cclr.title = '筆色：按住左右滑動選顏色，點一下換下一個'; cclr.style.touchAction = 'none';
+const cclr = h('button', 'cclr', '<i></i><span>筆色</span>'); cclr.title = '筆色：按住左右滑動選顏色，點一下換下一個'; cclr.style.touchAction = 'none';
 const cpop = h('div', 'cpop'); cpop.hidden = true; app.appendChild(cpop); COLORS.forEach(c => { const d = h('i'); d.style.background = c; cpop.appendChild(d); });
 const _pick = pickColor; pickColor = c => { _pick(c); cclr.firstChild.style.background = c; }; cclr.firstChild.style.background = color;
 cclr.addEventListener('pointerdown', e => {
   e.preventDefault(); try { cclr.setPointerCapture(e.pointerId); } catch (_) {} closeTray();
   const fr = app.getBoundingClientRect(), r = cclr.getBoundingClientRect(); cpop.hidden = false;
-  cpop.style.left = Math.max(6, Math.min(fr.width - cpop.offsetWidth - 6, r.left - fr.left - 12)) + 'px'; cpop.style.top = (r.bottom - fr.top + 8) + 'px';
+  if (cclr.closest('.rail')) { cpop.style.left = (r.right - fr.left + 10) + 'px'; cpop.style.top = Math.max(6, r.top - fr.top + r.height / 2 - cpop.offsetHeight / 2) + 'px'; }
+  else { cpop.style.left = Math.max(6, Math.min(fr.width - cpop.offsetWidth - 6, r.left - fr.left - 12)) + 'px'; cpop.style.top = (r.bottom - fr.top + 8) + 'px'; }
   const dots = [...cpop.children], sx = e.clientX; let idx = COLORS.indexOf(color), moved = false;
   const mark = () => dots.forEach((d, i) => d.classList.toggle('on', i === idx)); mark();
   const mv = ev => { if (Math.abs(ev.clientX - sx) > 6) moved = true; if (!moved) return; let best = 0, bd = 1e9; dots.forEach((d, i) => { const b = d.getBoundingClientRect(), dist = Math.abs(ev.clientX - (b.left + b.width / 2)); if (dist < bd) { bd = dist; best = i; } }); if (best !== idx) { idx = best; mark(); pickColor(COLORS[idx]); } };
   const up = () => { cclr.removeEventListener('pointermove', mv); cclr.removeEventListener('pointerup', up); cclr.removeEventListener('pointercancel', up); cpop.hidden = true; if (!moved) pickColor(COLORS[(COLORS.indexOf(color) + 1) % COLORS.length]); if (mode === 'hand' || mode === 'eraser') setMode(lastDraw); };
   cclr.addEventListener('pointermove', mv); cclr.addEventListener('pointerup', up); cclr.addEventListener('pointercancel', up);
 });
+{ const cap3 = h('div', 'cap'); cap3.id = 'more'; cap3.append(cclr, q('#toolsBtn')); q('.rail').appendChild(cap3); }
 function setCompact(on) {
   if (on === app.classList.contains('compact')) return; closeTray();
   if (on) {
-    const move = [q('#modes'), q('#acts'), q('#toolsBtn'), q('.tr')];
+    const move = [q('#modes'), q('#acts'), cclr, q('#toolsBtn'), q('.tr')];
     homes.length = 0; move.forEach(n => homes.push([n, n.parentNode, n.nextSibling]));
-    cbar.innerHTML = ''; cbar.append(cgem, move[0], csep(), move[1], csep(), cclr, move[2], move[3]);
+    cbar.innerHTML = ''; cbar.append(cgem, move[0], csep(), move[1], csep(), move[2], move[3], move[4]);
     q('.frame').insertBefore(cbar, q('.frame').firstChild);
   } else { homes.forEach(([n, p, nx]) => p.insertBefore(n, nx && nx.parentNode === p ? nx : null)); cbar.remove(); }
   app.classList.toggle('compact', on); updLayoutBtn(); fit(); setTimeout(fit, 150);
 }
 app._setCompact = setCompact;
+function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { toast('這裡不能切換全螢幕，請按鍵盤的 F11'); } }
+function checkFS() { const fs = !pipWin && (!!document.fullscreenElement || (Math.abs(innerWidth - screen.width) < 4 && Math.abs(innerHeight - screen.height) < 4)); app.classList.toggle('fs', fs); fit(); }
+document.addEventListener('fullscreenchange', () => setTimeout(checkFS, 60)); window.addEventListener('resize', () => setTimeout(checkFS, 60)); checkFS();
 setTimeout(() => setCompact(compactPref), 0);
 
 /* ---------- collapse to a ball ---------- */
@@ -2058,6 +2274,7 @@ wgrip.addEventListener('pointerdown', e => {
 document.getElementById('backBtn').onclick = () => pipWin && pipWin.close();
 window.addEventListener('resize', () => { if (!pipWin) fit(); });
 setMode('pen'); pickColor(PLUM); setNight(false); updPip(); fit();
+q('#zoomChip').onclick = resetView; applyView();
 /* ---------- desktop app (Electron shell): frameless window, own minimise / close buttons ---------- */
 if (window.desk) {
   app.classList.add('desktop'); pipBtn.style.display = 'none';
