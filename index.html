@@ -49,7 +49,7 @@ header.top{grid-column:1/-1;display:flex;align-items:flex-start;gap:14px;padding
 .rb svg{width:19px;height:19px;flex:none}
 .rb:hover{background:rgba(255,255,255,.9)}
 .rb.on{background:linear-gradient(135deg,#d36d92,#b04a70);color:#fff;box-shadow:0 6px 14px -6px rgba(190,110,90,.7)}
-.rb.on span::after{content:" ✦";font-size:10px}
+
 .rb.danger{color:#c9506f}
 /* board */
 #board{grid-column:2;grid-row:2;position:relative;margin:0 6px 16px 4px;border-radius:28px;overflow:hidden;touch-action:none;
@@ -588,6 +588,8 @@ header.top{cursor:auto}
 .mcredit a{margin-top:3px;font-size:13.5px;font-weight:700;color:#fff;background:#5f82b4;padding:8px 16px;border-radius:999px;text-decoration:none;-webkit-user-select:none;user-select:none}
 .theme-dash .mcredit a{background:#70D6BD;color:#071B2C}
 .compact .mcredit span{font-size:10.5px}
+.mcredit .tdiag{font-size:12px;color:var(--plum);background:rgba(127,159,203,.15);padding:4px 10px;border-radius:8px;margin-bottom:4px}
+.palmic{display:grid;place-items:center;width:42px;height:42px;font-size:28px}
 .desktop header.top,.desktop .cbar{-webkit-app-region:drag}
 .desktop header.top button,.desktop .cbar button,.desktop .notch,.desktop .brand,.desktop .cbar .cap{-webkit-app-region:no-drag}
 .desktop #orb{-webkit-app-region:no-drag}
@@ -628,6 +630,8 @@ header.top{cursor:auto}
 /* hold-to-switch ring */
 .lpring{position:absolute;z-index:120;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;border:4px solid var(--blue);opacity:0;transform:scale(.4);animation:lpgrow .62s linear forwards}
 .lpring.done{animation:lpdone .38s ease-out forwards}
+.palmring{position:absolute;z-index:120;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);border:3px dashed rgba(210,134,114,.9);background:rgba(255,250,245,.35);transition:opacity .25s}
+.palmring.out{opacity:0}
 @keyframes lpgrow{0%{opacity:0;transform:scale(.4)}25%{opacity:.25}100%{opacity:.9;transform:scale(1)}}
 @keyframes lpdone{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
 /* selected piece + rotate handle */
@@ -691,6 +695,58 @@ header.top{cursor:auto}
 .theme-dash .qmenu .qb{background:#102E43;color:#F1F5F4;box-shadow:inset 0 0 0 1px rgba(170,220,230,.2)}
 .theme-dash .qmenu .qb.on{background:#70D6BD;color:#071B2C}
 .theme-dash .qmenu .qc{border-color:#102E43}
+
+/* ---- 工具列在下方（方便個子不高的老師） ---- */
+#app.low:not(.compact) .frame{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+#app.low:not(.compact) #board{grid-column:1!important;grid-row:2!important;margin:0 10px 6px!important}
+#app.low:not(.compact) .rail{grid-column:1!important;grid-row:3!important;flex-direction:row!important;justify-content:center;align-items:center;gap:14px!important;padding:2px 10px 8px!important;overflow-x:auto!important;overflow-y:visible!important}
+#app.low:not(.compact) .rail .cap{flex-direction:row;align-items:center;gap:4px;border-radius:999px!important;padding:6px 8px!important}
+#app.low:not(.compact) .rail .cap::before,#app.low:not(.compact) .rail .cap::after{display:none!important}
+#app.low:not(.compact) .rail .rb{width:auto;height:46px;padding:0 14px}
+#app.low:not(.compact) .rail .rb svg{width:22px;height:22px}
+#app.low:not(.compact) .rail .cclr,#app.low:not(.compact) .rail .wide{width:auto;height:46px;padding:0 16px}
+@media (max-width:1180px){ #app.low:not(.compact) .rail .rb span,#app.low:not(.compact) .rail .cclr span{display:none} #app.low:not(.compact) .rail .rb{width:46px;padding:0;justify-content:center} #app.low:not(.compact) .rail .wide{font-size:0;padding:0 14px} #app.low:not(.compact) .rail .wide::before{content:"Σ";font-size:18px} }
+#app.low.compact .frame{grid-template-rows:minmax(0,1fr) auto}
+#app.low.compact .cbar{grid-row:2;box-shadow:0 -3px 8px rgba(80,60,75,.25)}
+#app.low.compact #board{grid-row:1}
+#app.low .pager{bottom:8px}
+
+/* 頁籤也在下方：放在工具列最左邊；上方只留標誌和設定類按鈕，壓矮 */
+#app.low:not(.compact) .rail .notch{margin:0!important;padding:6px 8px!important;border-radius:999px!important;background:var(--glass);flex:none;filter:drop-shadow(0 6px 10px rgba(105,80,95,.14))}
+#app.low:not(.compact) .rail .notch::before,#app.low:not(.compact) .rail .notch::after{display:none!important}
+#app.low:not(.compact) .rail .pill{height:46px;padding:0 16px!important;justify-content:center}
+#app.low:not(.compact) .rail .pill b{font-size:16px!important}
+#app.low:not(.compact) header.top{justify-content:space-between}
+@media (min-width:901px) and (min-height:561px){
+  #app.low:not(.compact) .brand,#app.low:not(.compact) header.top .tr{height:42px!important}
+  #app.low:not(.compact) header.top .tb{height:30px!important}
+}
+@media (max-width:1300px){ #app.low:not(.compact) .rail{gap:8px!important} #app.low:not(.compact) .rail .pill{padding:0 10px!important} }
+
+/* 下方按鈕縮小一點 */
+#app.low:not(.compact) .rail{gap:10px!important;padding:2px 10px 6px!important}
+#app.low:not(.compact) .rail .cap,#app.low:not(.compact) .rail .notch{padding:4px 6px!important}
+#app.low:not(.compact) .rail .rb{height:38px!important;padding:0 11px!important;font-size:13px;gap:6px}
+#app.low:not(.compact) .rail .rb svg{width:19px!important;height:19px!important}
+#app.low:not(.compact) .rail .cclr,#app.low:not(.compact) .rail .wide{height:38px!important;padding:0 13px!important;font-size:13px}
+#app.low:not(.compact) .rail .pill{height:38px!important;padding:0 12px!important}
+#app.low:not(.compact) .rail .pill b{font-size:14.5px!important}
+#app.low:not(.compact) .rail #shotBtn{display:flex;height:38px;padding:0 13px;border-radius:999px;font-size:13px;box-shadow:3px 3px 7px rgba(120,95,100,.2),-3px -3px 7px #fff}
+@media (max-width:1180px){ #app.low:not(.compact) .rail .rb{width:38px!important;padding:0!important} #app.low:not(.compact) .rail #shotBtn span{display:none} }
+
+/* 全部工具：分組、較寬、較矮 */
+#app .menu.all{width:min(840px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;padding:12px 14px}
+#app .menu.all .it small{display:none}
+#app .menu.all .it{padding:6px 4px;min-height:0}
+#app .menu.all .sec{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.12em;color:#a9614f;margin:4px 2px -2px;padding-left:8px;border-left:4px solid #e9a08a}
+.theme-dash .menu.all .sec{color:#70D6BD;border-color:#70D6BD}
+#toolsBtn.on{filter:brightness(.92);box-shadow:inset 0 2px 6px rgba(40,40,80,.35)!important}
+
+/* 下方工具列：Σ 只出現一次 */
+#app.low:not(.compact) .rail .wide::before{content:none!important}
+#app.low:not(.compact) .rail .wide{font-size:15px!important}
+#app.low:not(.compact) .rail .wide .wt{font-size:13px}
+@media (max-width:1180px),(max-height:560px){ #app.low:not(.compact) .rail .wide .wt{display:none} #app.low:not(.compact) .rail .wide{font-size:18px!important} }
 </style>
 </head>
 <body>
@@ -713,7 +769,7 @@ header.top{cursor:auto}
     <div class="prev" id="prev"><i></i></div>
     <div><div class="lab"><span>COLOR 筆色</span></div><div id="colors"></div></div>
     <div class="szbox"><div class="lab"><span>WEIGHT 粗細</span><b id="szVal">4</b></div><input type="range" id="szR" min="1" max="16" value="4" title="筆的粗細"></div>
-    <button class="wide" id="toolsBtn">Σ 全部工具</button>
+    <button class="wide" id="toolsBtn">Σ<span class="wt"> 全部工具</span></button>
     <div class="polyart"></div>
   </aside>
  </div>
@@ -807,6 +863,7 @@ function showPop(btn) {
   pop.querySelector('b').textContent = `${MODES[mode][0]}粗細 ${lv()}`;
   pop.hidden = false;
   const fr = app.getBoundingClientRect(), r = btn.getBoundingClientRect();
+  if (app.classList.contains('low')) { pop.style.left = Math.max(6, Math.min(fr.width - pop.offsetWidth - 6, r.left + r.width / 2 - fr.left - pop.offsetWidth / 2)) + 'px'; pop.style.top = (r.top - fr.top - pop.offsetHeight - 12) + 'px'; return; }
   if (app.classList.contains('compact')) { pop.style.left = Math.max(6, Math.min(fr.width - pop.offsetWidth - 6, r.left - fr.left)) + 'px'; pop.style.top = (r.bottom - fr.top + 10) + 'px'; return; }
   pop.style.left = (r.right - fr.left + 12) + 'px'; pop.style.top = Math.max(8, Math.min(fr.height - pop.offsetHeight - 8, r.top - fr.top + r.height / 2 - pop.offsetHeight / 2)) + 'px';
 }
@@ -969,6 +1026,55 @@ function openQuick(cx, cy) {
   app.appendChild(m);
 }
 app.addEventListener('pointerdown', e => { if (qmenu && !qmenu.contains(e.target)) closeQuick(); }, true);
+
+/* ---------- palm erase: works on boards that report no touch size ----------
+   triggers when (a) one contact is big (width/height ≥ 40px), or
+   (b) 3 or more touches land on the board within 0.4 s, close together (a palm or the side of a fist). */
+let palmOn = true; try { palmOn = localStorage.getItem('ma-palm') !== 'off'; } catch (e) { }
+const tdiag = { big: 0, max: 0 };
+const palm = { pts: new Map(), st: null, ring: null };
+function palmCentre() { const v = [...palm.pts.values()]; let x = 0, y = 0; v.forEach(p => { x += p.x; y += p.y; }); x /= v.length; y /= v.length; let r = 0; v.forEach(p => { r = Math.max(r, Math.hypot(p.x - x, p.y - y) + p.c / 2); }); return { x, y, r }; }
+function palmStart() {
+  const ids = new Set(palm.pts.keys());
+  // throw away whatever the fingers started before we knew it was a palm
+  if (cur) { const k = strokes.indexOf(cur); if (k >= 0 && cur.pts.length < 40) strokes.splice(k, 1); cur = null; clearTimeout(holdT); }
+  if (vpin) { const v = vpin; vpin = null; VIEW.s = v.s0; VIEW.x = v.x0; VIEW.y = v.y0; applyView(); }
+  clearTimeout(qhold.t); qhold.t = 0; lpCancel(); emptyDrag = null; closeQuick();
+  ids.forEach(id => routed.delete(id)); twoTap.moved = true; inkTaps = [];
+  const c = palmCentre(), size = Math.max(70, c.r * 2 + 30);
+  const st = { mode: 'eraser', color: '#000', size: size / VIEW.s, palm: true, pts: [[toWX(c.x), toWY(c.y)]] };
+  strokes.push(st); redoStack.length = 0; palm.st = st;
+  const fr = app.getBoundingClientRect(); palm.ring = h('div', 'palmring'); palm.ring.style.width = palm.ring.style.height = size + 'px';
+  palm.ring.style.left = (c.x - fr.left) + 'px'; palm.ring.style.top = (c.y - fr.top) + 'px'; app.appendChild(palm.ring);
+  schedule();
+}
+function palmMove() {
+  const st = palm.st; if (!st) return; const c = palmCentre(), size = Math.max(70, c.r * 2 + 30);
+  st.size = Math.max(st.size, size / VIEW.s); st.pts.push([toWX(c.x), toWY(c.y)]);
+  if (palm.ring) { const fr = app.getBoundingClientRect(); palm.ring.style.left = (c.x - fr.left) + 'px'; palm.ring.style.top = (c.y - fr.top) + 'px'; palm.ring.style.width = palm.ring.style.height = Math.max(70, st.size * VIEW.s) + 'px'; }
+  schedule();
+}
+function palmEnd() { palm.st = null; if (palm.ring) { const r = palm.ring; palm.ring = null; r.classList.add('out'); setTimeout(() => r.remove(), 260); } redraw(); }
+const onUI = t => t && t.closest && t.closest('.rail,.cbar,.top,.pager,.zoomchip,.qmenu,.tray,.menu,.wgrip,.widget .wx');
+app.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || !e.isTrusted) return;
+  const c = Math.max(e.width || 0, e.height || 0); tdiag.big = Math.max(tdiag.big, Math.round(c));
+  if (!palmOn || !board.contains(e.target) || onUI(e.target)) return;
+  const now = e.timeStamp; palm.pts.forEach((p, id) => { if (now - p.t > 4000) palm.pts.delete(id); });
+  palm.pts.set(e.pointerId, { x: e.clientX, y: e.clientY, c: Math.max(c, 24), t: now });
+  tdiag.max = Math.max(tdiag.max, palm.pts.size);
+  if (palm.st) { e.stopPropagation(); e.preventDefault(); palmMove(); return; }
+  const v = [...palm.pts.values()], recent = v.filter(p => now - p.t < 400), spread = palmCentre().r;
+  if (c >= 40 || (recent.length >= 3 && v.length >= 3 && spread < 170)) { e.stopPropagation(); e.preventDefault(); palmStart(); toast('🖐 手掌擦', 700); }
+}, true);
+app.addEventListener('pointermove', e => {
+  const p = palm.pts.get(e.pointerId); if (!p || !e.isTrusted) return; p.x = e.clientX; p.y = e.clientY;
+  if (palm.st) palmMove();
+}, true);
+['pointerup', 'pointercancel'].forEach(t => app.addEventListener(t, e => {
+  if (!palm.pts.delete(e.pointerId)) return;
+  if (palm.st && !palm.pts.size) palmEnd();
+}, true));
 
 /* ---------- quick switching between 操作 and 畫筆 ---------- */
 const lp = { t: 0, x: 0, y: 0, ring: null };
@@ -1906,7 +2012,11 @@ async function screenshot() {
   }
   let stream; const hideSelf = async v => { if (window.desk) { try { await window.desk.opacity(v ? 0 : 1); } catch (e) { } } };
   await hideSelf(true); // desktop app: keep the board itself out of the picture
-  try { stream = await md.getDisplayMedia({ video: true, audio: false }); }
+  // 預設選「整個螢幕」、不列出小浮板自己的分頁；選好後不要讓瀏覽器跳到被截的分頁或視窗
+  const ctl = typeof CaptureController === 'function' ? new CaptureController() : null;
+  const opts = { video: { displaySurface: 'monitor' }, audio: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude', monitorTypeSurfaces: 'include' };
+  if (ctl) opts.controller = ctl;
+  try { stream = await md.getDisplayMedia(opts); if (ctl) { try { ctl.setFocusBehavior('no-focus-change'); } catch (e) { } } }
   catch (e) { await hideSelf(false); toast(e && e.name === 'NotAllowedError' ? '已取消截圖（或這裡不允許截圖）' : '無法截圖：' + (e.message || e), 4000); return; }
   try {
     const v = document.createElement('video'); v.muted = true; v.srcObject = stream; await v.play();
@@ -1977,12 +2087,12 @@ function slideVariants(b, vs) {
   b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
   b.onclick = () => { if (moved) { moved = false; return; } closeTray(); vs[0].fn(); };
 }
-function closeTray() { menu.hidden = true; trayFor = null; q('#pills').querySelectorAll('.pill').forEach(p => p.classList.remove('on')); }
+function closeTray() { menu.hidden = true; trayFor = null; menu.classList.remove('all'); q('#pills').querySelectorAll('.pill').forEach(p => p.classList.remove('on')); q('#toolsBtn').classList.remove('on'); }
 function openTray(anchor, title, en, items, extra) {
   if (trayFor === anchor) { closeTray(); return; }
   closeTray(); trayFor = anchor; if (anchor.classList.contains('pill')) anchor.classList.add('on');
   menu.innerHTML = `<div class="ttl">${title}<small>${en}</small></div>`;
-  items.forEach(it => { const b = h('button', 'it' + (it.on ? ' on' : ''), `<b>${it.ic}</b>${it.nm}<small>${it.en}</small>`); b.onclick = () => { closeTray(); it.fn(); }; if (it.variants) slideVariants(b, it.variants); menu.appendChild(b); });
+  items.forEach(it => { if (it.sec) { menu.appendChild(h('div', 'sec', it.sec)); return; } const b = h('button', 'it' + (it.on ? ' on' : ''), `<b>${it.ic}</b>${it.nm}<small>${it.en}</small>`); b.onclick = () => { closeTray(); it.fn(); }; if (it.variants) slideVariants(b, it.variants); menu.appendChild(b); });
   if (extra) extra();
   menu.hidden = false;
   const fr = app.getBoundingClientRect(), r = anchor.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
@@ -1997,7 +2107,11 @@ CATS.forEach(([k, nm, en, tools]) => {
 });
 function closeAllTools() { [...wl.querySelectorAll('.widget')].forEach(w => { w.remove(); w.dispatchEvent(new Event('closed')); }); wl.querySelectorAll('.piece').forEach(p => p.remove()); if (RODS.cnt) RODS.cnt(); if (FLOWERS.cnt) FLOWERS.cnt(); if (BLOCKS.cnt) BLOCKS.cnt(); if (MONEY.cnt) MONEY.cnt(); }
 q('#toolsBtn').onclick = e => {
-  e.stopPropagation(); openTray(q('#toolsBtn'), '數學工具', 'All Tools', Object.keys(T).map(toolItem).concat(app.classList.contains('compact') ? PAPERS.map(([v, ic, n2, e2]) => ({ ic, nm: n2, en: e2, on: paper === v, fn: () => { paper = v; applyBg(); } })) : []), () => {
+  e.stopPropagation(); const tb = q('#toolsBtn'); if (trayFor === tb) { closeTray(); return; }
+  // 依頁籤分組：測量／數與量／教室／紙張（截圖已有自己的按鈕，不再重複）
+  const items = []; CATS.forEach(([k, nm, en, tools]) => { items.push({ sec: nm }); if (k === 'paper') PAPERS.forEach(([v, ic, n2, e2]) => items.push({ ic, nm: n2, en: e2, on: paper === v, fn: () => { paper = v; applyBg(); } })); else tools.forEach(t => items.push(toolItem(t))); });
+  openTray(tb, '全部工具', 'All Tools', items, () => {
+    menu.classList.add('all'); tb.classList.add('on');
     if (wl.querySelector('.widget,.piece')) { const b = h('button', 'it closeall', '<b>✕</b>關閉全部工具（含積木、花片）'); b.onclick = () => { closeTray(); closeAllTools(); }; menu.appendChild(b); }
   });
 };
@@ -2152,11 +2266,21 @@ applyTheme(theme);
 const shotBtn = q('#shotBtn'); shotBtn.innerHTML = I('<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><circle cx="12" cy="12" r="3"/>') + '<span>截圖</span>'; shotBtn.onclick = () => screenshot();
 const setBtn = q('#setBtn'); setBtn.innerHTML = I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>') + '<span>設定</span>';
 const swatch = c => `<svg class="pi" width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="${c[0]}" stroke="rgba(120,120,130,.35)"/><path d="M24 4a20 20 0 0 1 17.3 30L24 24z" fill="${c[1]}"/><path d="M41.3 34A20 20 0 0 1 6.7 34L24 24z" fill="${c[2]}"/></svg>`;
-setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('full', 42), nm: '完整', en: 'Full', on: !compactPref, fn: () => setLayout(false) }, { ic: PI('compact', 42), nm: '精簡', en: 'Compact', on: compactPref, fn: () => setLayout(true) }, { ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }]), () => {
-  const c = h('div', 'mcredit', `<em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 粉專留言</a>`);
+setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('full', 42), nm: '完整', en: 'Full', on: !compactPref, fn: () => setLayout(false) }, { ic: PI('compact', 42), nm: '精簡', en: 'Compact', on: compactPref, fn: () => setLayout(true) }, { ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }, { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }, { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } }]), () => {
+  const c = h('div', 'mcredit', `<span class="tdiag">觸控偵測：最大接觸面 ${tdiag.big || '—'} px・最多同時 ${tdiag.max || '—'} 點</span><em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 粉專留言</a>`);
   c.addEventListener('pointerdown', e => e.stopPropagation()); menu.appendChild(c);
 }); };
 /* ---------- compact layout for the floating window: one thin toolbar, the rest is board ---------- */
+let lowBar = true; try { lowBar = localStorage.getItem('ma-bar') !== 'top'; } catch (e) { }
+const notchEl = q('.notch'), notchHome = [notchEl.parentNode, notchEl.nextSibling];
+function placeNotch() {
+  const r = q('.rail'); if (lowBar) r.insertBefore(notchEl, r.firstChild); else notchHome[0].insertBefore(notchEl, notchHome[1] && notchHome[1].parentNode === notchHome[0] ? notchHome[1] : null);
+  // 截圖鈕：完整版面且工具列在下方時，放在下方「全部工具」旁；其他時候回到右上
+  const sb = q('#shotBtn'), more = q('#more'), tr = q('.tr'); if (!sb || !tr) return;
+  if (lowBar && more && !app.classList.contains('compact')) more.appendChild(sb); else if (sb.parentNode !== tr) tr.insertBefore(sb, tr.firstChild);
+}
+function setLowBar(v) { lowBar = v; try { localStorage.setItem('ma-bar', v ? 'bottom' : 'top'); } catch (e) { } app.classList.toggle('low', v); placeNotch(); fit(); setTimeout(fit, 150); }
+app.classList.toggle('low', lowBar); placeNotch();
 let compactPref = false; try { compactPref = localStorage.getItem('ma-layout') === 'compact'; } catch (e) { }
 function setLayout(c) { compactPref = c; try { localStorage.setItem('ma-layout', c ? 'compact' : 'full'); } catch (e) { } setCompact(c); }
 const cbar = h('div', 'cbar'), cgem = h('button', 'cgem'); cgem.title = '收成小球'; cgem.innerHTML = '<i></i>'; cgem.onclick = () => setMini(true);
@@ -2174,7 +2298,8 @@ const _pick = pickColor; pickColor = c => { _pick(c); cclr.firstChild.style.back
 cclr.addEventListener('pointerdown', e => {
   e.preventDefault(); try { cclr.setPointerCapture(e.pointerId); } catch (_) {} closeTray();
   const fr = app.getBoundingClientRect(), r = cclr.getBoundingClientRect(); cpop.hidden = false;
-  if (cclr.closest('.rail')) { cpop.style.left = (r.right - fr.left + 10) + 'px'; cpop.style.top = Math.max(6, r.top - fr.top + r.height / 2 - cpop.offsetHeight / 2) + 'px'; }
+  if (app.classList.contains('low')) { cpop.style.left = Math.max(6, Math.min(fr.width - cpop.offsetWidth - 6, r.left + r.width / 2 - fr.left - cpop.offsetWidth / 2)) + 'px'; cpop.style.top = (r.top - fr.top - cpop.offsetHeight - 10) + 'px'; }
+  else if (cclr.closest('.rail')) { cpop.style.left = (r.right - fr.left + 10) + 'px'; cpop.style.top = Math.max(6, r.top - fr.top + r.height / 2 - cpop.offsetHeight / 2) + 'px'; }
   else { cpop.style.left = Math.max(6, Math.min(fr.width - cpop.offsetWidth - 6, r.left - fr.left - 12)) + 'px'; cpop.style.top = (r.bottom - fr.top + 8) + 'px'; }
   const dots = [...cpop.children], sx = e.clientX; let idx = COLORS.indexOf(color), moved = false;
   const mark = () => dots.forEach((d, i) => d.classList.toggle('on', i === idx)); mark();
@@ -2182,16 +2307,17 @@ cclr.addEventListener('pointerdown', e => {
   const up = () => { cclr.removeEventListener('pointermove', mv); cclr.removeEventListener('pointerup', up); cclr.removeEventListener('pointercancel', up); cpop.hidden = true; if (!moved) pickColor(COLORS[(COLORS.indexOf(color) + 1) % COLORS.length]); if (mode === 'hand' || mode === 'eraser') setMode(lastDraw); };
   cclr.addEventListener('pointermove', mv); cclr.addEventListener('pointerup', up); cclr.addEventListener('pointercancel', up);
 });
-{ const cap3 = h('div', 'cap'); cap3.id = 'more'; cap3.append(cclr, q('#toolsBtn')); q('.rail').appendChild(cap3); }
+{ const cap3 = h('div', 'cap'); cap3.id = 'more'; cap3.append(cclr, q('#toolsBtn')); q('.rail').appendChild(cap3); } placeNotch();
 function setCompact(on) {
   if (on === app.classList.contains('compact')) return; closeTray();
   if (on) {
+    { const sb = q('#shotBtn'), tr = q('.tr'); if (sb && sb.parentNode !== tr) tr.insertBefore(sb, tr.firstChild); }
     const move = [q('#modes'), q('#acts'), cclr, q('#toolsBtn'), q('.tr')];
     homes.length = 0; move.forEach(n => homes.push([n, n.parentNode, n.nextSibling]));
     cbar.innerHTML = ''; cbar.append(cgem, move[0], csep(), move[1], csep(), move[2], move[3], move[4]);
     q('.frame').insertBefore(cbar, q('.frame').firstChild);
   } else { homes.forEach(([n, p, nx]) => p.insertBefore(n, nx && nx.parentNode === p ? nx : null)); cbar.remove(); }
-  app.classList.toggle('compact', on); updLayoutBtn(); fit(); setTimeout(fit, 150);
+  app.classList.toggle('compact', on); placeNotch(); updLayoutBtn(); fit(); setTimeout(fit, 150);
 }
 app._setCompact = setCompact;
 function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { toast('這裡不能切換全螢幕，請按鍵盤的 F11'); } }
