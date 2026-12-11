@@ -1250,6 +1250,9 @@ function pinchify(w) {
   }, true);
   const end = e => { if (!pts.delete(e.pointerId)) return; if (pin) { pin = null; blockT = e.timeStamp; } };
   w.addEventListener('pointerup', end, true); w.addEventListener('pointercancel', end, true);
+  // 手指可能在工具外放開（例如把花片從卡片拖出去），所以在整個畫面上收尾，避免卡住下一次觸控
+  const endAny = e => { if (!w.isConnected) { app.removeEventListener('pointerup', endAny, true); app.removeEventListener('pointercancel', endAny, true); return; } end(e); };
+  app.addEventListener('pointerup', endAny, true); app.addEventListener('pointercancel', endAny, true);
   w.addEventListener('click', e => { if (e.timeStamp - blockT < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function addWidget(title, body, { bare = false } = {}) {
