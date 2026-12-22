@@ -874,6 +874,25 @@ header.top{cursor:auto}
 /* 合併後不再單獨顯示的按鈕 */
 #shotBtn,#phoneBtn,#nightBtn{display:none!important}
 #app .menu:not(.all) .it small{display:none}
+
+/* 固定、文字框、拖進圖片 */
+.float-btns .pinb{font-size:15px;background:#fffaf5}
+.widget.locked{pointer-events:none;cursor:default}
+.widget.locked .float-btns>*:not(.pinb){display:none}
+.widget.locked .pinb{pointer-events:auto;width:auto;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;opacity:.8}
+.drawing .float-btns .pinb,.drawing .float-btns .rot-handle{display:none!important}
+.tboxw{position:relative}
+.tbox{min-width:60px;max-width:1000px;padding:8px 14px;border-radius:14px;font-weight:700;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
+.tbox.edit{background:rgba(255,253,250,.94);box-shadow:0 10px 26px -12px rgba(60,40,60,.5);cursor:text;min-width:260px;touch-action:auto}
+#board.night .tbox.edit{background:rgba(71,66,86,.95)}
+#app .tbox.edit,#app .tbox.edit *{user-select:text;-webkit-user-select:text}
+.tbox.edit.blank::before{content:"在這裡打字";color:#b3a3a9;position:absolute;pointer-events:none}
+.tbar{display:none;position:absolute;left:0;top:calc(100% + 8px);gap:6px;align-items:center;background:#fffaf5;border-radius:999px;padding:6px;box-shadow:0 10px 24px -10px rgba(60,40,60,.5);white-space:nowrap}
+.editing .tbar{display:flex}.editing .float-btns{display:none}
+.widget .tbar button{height:36px;min-width:36px;padding:0 12px;border:0;border-radius:999px;background:#e6eef8;color:#3f5f8c;font-size:14px;font-weight:700;box-shadow:none}
+.widget .tbar .tc{width:26px;min-width:26px;height:26px;padding:0;box-shadow:0 0 0 1px rgba(80,60,75,.25)}.widget .tbar .tc.on{box-shadow:0 0 0 3px #f0c170}
+.widget .tbar .main{background:#5f82b4;color:#fff}
+#board.dropping::after{content:"放開就貼到白板";position:absolute;inset:12px;z-index:50;display:grid;place-items:center;border-radius:20px;background:rgba(95,130,180,.28);font-size:30px;font-weight:800;color:#3f5f8c;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1030,7 +1049,7 @@ function setNight(n) {
 }
 nightBtn.onclick = () => setNight(!night);
 function onKey(e) {
-  if (e.target.closest && e.target.closest('input:not([type=range])')) return;
+  if (e.target.closest && e.target.closest('input:not([type=range]),[contenteditable]:not([contenteditable=false])')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
   if (e.key === 'Escape') closeTray();
@@ -1282,7 +1301,7 @@ const twoEnd = e => {
 board.addEventListener('pointerup', twoEnd, true); board.addEventListener('pointercancel', twoEnd, true);
 let lastPT = 'mouse'; app.addEventListener('pointerdown', e => { lastPT = e.pointerType; }, true);
 app.addEventListener('contextmenu', e => { e.preventDefault(); if (lastPT === 'mouse' && board.contains(e.target) && !e.target.closest('.widget,.piece,.pager')) toggleMode(); });
-app.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input')) e.preventDefault(); });
+app.addEventListener('selectstart', e => { const t = e.target.nodeType === 3 ? e.target.parentElement : e.target; if (!t || !t.closest || !t.closest('input,.tbox.edit')) e.preventDefault(); });
 ink.addEventListener('pointermove', e => {
   lpMove(e); if (!cur) return;
   if (cur.mode === 'line') { let x = toWX(e.clientX), y = toWY(e.clientY); if (e.shiftKey) { const [x0, y0] = cur.pts[0]; if (Math.abs(x - x0) > Math.abs(y - y0)) y = y0; else x = x0; } cur.pts[1] = [x, y]; }
@@ -1388,7 +1407,7 @@ function lassoDown(e) {
     if (ev.pointerId !== id) return; ink.removeEventListener('pointermove', mv); ink.removeEventListener('pointerup', up); ink.removeEventListener('pointercancel', up);
     if (drag || !lpath) { redraw(); return; }
     const P = lpath, b = boxOf(P); lpath = null; if (!busy || ev.type === 'pointercancel') { redraw(); return; }
-    const all = [...wl.children].filter(el => el._k), tapped = Math.hypot(b[2] - b[0], b[3] - b[1]) * VIEW.s < 14;
+    const all = [...wl.children].filter(el => el._k && !el._lock), tapped = Math.hypot(b[2] - b[0], b[3] - b[1]) * VIEW.s < 14;
     const ok = tapped ? pick(f => f.some((q, i) => i ? segD(p0, f[i - 1], q) < 12 / VIEW.s : Math.hypot(q[0] - p0[0], q[1] - p0[1]) < 12 / VIEW.s), [])
       : pick(f => f.filter(q => inPoly(q, P)).length >= f.length * .6, all.filter(el => { const r = el.getBoundingClientRect(); return inPoly([toWX(r.left + r.width / 2), toWY(r.top + r.height / 2)], P); }));
     if (!ok && !tapped) toast('沒有圈到東西，把筆跡整個圈起來試試'); redraw();
@@ -2283,6 +2302,66 @@ function mask(st) {
   return el;
 }
 
+/* ---------- 固定：圖片或文字釘在底層，寫字、拖東西都不會碰到它 ---------- */
+function pinnable(w) {
+  const b = h('button', 'pinb'), fb = w.querySelector('.float-btns'); fb.insertBefore(b, fb.firstChild);
+  w._pin = on => {
+    w._lock = on; w.classList.toggle('locked', on); if (on) w.style.zIndex = 0; else front(w);
+    b.innerHTML = on ? '📌 取消固定' : '📌'; b.title = on ? '取消固定，可以再移動' : '固定在底下，寫字和拖東西時不會移動'; markDirty();
+  };
+  b.onclick = () => { const on = !w._lock; w._pin(on); toast(on ? '已固定在底下，可以放心寫字' : '已取消固定，可以移動了', 1800); }; w._pin(false); return w;
+}
+
+/* ---------- 文字框：點一下打字，拖曳移動 ---------- */
+function textBox(st) {
+  const S = st || { txt: '', size: 34, col: night ? '#ffffff' : color === '#ffffff' ? PLUM : color }, wrap = h('div', 'tboxw'), t = h('div', 'tbox'), bar = h('div', 'tbar nodrag'); let w = null, off = null;
+  t.textContent = S.txt; wrap.append(t, bar);
+  const look = () => { t.style.fontSize = S.size + 'px'; t.style.color = S.col; bar.querySelectorAll('.tc').forEach(b => b.classList.toggle('on', b.dataset.c === S.col)); };
+  const mk = (html, tip, fn, cls) => { const b = h('button', cls || '', html); b.title = tip; b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = fn; bar.appendChild(b); return b; }; // keep the caret (and the on-screen keyboard) while the bar is used
+  mk('字－', '字小一點', () => { S.size = Math.max(16, S.size - 6); look(); }); mk('字＋', '字大一點', () => { S.size = Math.min(120, S.size + 6); look(); });
+  COLORS.forEach(c => { const b = mk('', '文字顏色', () => { S.col = c; look(); }, 'tc'); b.dataset.c = c; b.style.background = c; });
+  mk('完成', '打好了', () => finish(), 'main');
+  const read = () => { S.txt = t.innerText.replace(/\r/g, '').replace(/\n+$/, ''); t.classList.toggle('blank', !S.txt.trim()); };
+  t.addEventListener('input', () => { read(); markDirty(); }); t.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); finish(); } });
+  function edit() {
+    if (off || w._lock) return; t.setAttribute('contenteditable', 'plaintext-only'); t.classList.add('edit', 'nodrag'); w.classList.add('editing'); read(); t.focus({ preventScroll: true });
+    const d = t.ownerDocument, g = d.createRange(), k = d.defaultView.getSelection(); g.selectNodeContents(t); g.collapse(false); k.removeAllRanges(); k.addRange(g);
+    const away = e => { if (!w.contains(e.target)) finish(); }; app.addEventListener('pointerdown', away, true); off = () => app.removeEventListener('pointerdown', away, true);
+  }
+  function finish() {
+    if (!off) return; off(); off = null; read(); t.setAttribute('contenteditable', 'false'); t.classList.remove('edit', 'nodrag'); w.classList.remove('editing'); t.blur(); t.textContent = S.txt; if (!S.txt.trim()) closeThing(w); markDirty();
+  }
+  w = pinnable(addWidget('文字', wrap, { bare: true })); w._k = { t: 'text' }; w._save = () => ({ ...S }); look(); read();
+  let dn = null; w.addEventListener('pointerdown', e => { dn = !off && e.target.closest('.tbox') ? [e.clientX, e.clientY] : null; }); w.addEventListener('pointerup', e => { if (dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 7) setTimeout(edit, 0); dn = null; });
+  w.addEventListener('closed', () => { if (off) { off(); off = null; } });
+  if (!st) { w._x -= 90; place(w); edit(); } return w;
+}
+
+/* ---------- 電腦裡的圖片：選檔案、Ctrl＋V 貼上、直接拖進來 ---------- */
+async function addFiles(files) {
+  const list = [...files], pics = list.filter(f => /^image\//.test(f.type));
+  if (!pics.length) { if (list.length) toast(list.some(f => /pdf$/i.test(f.type || f.name)) ? 'PDF 不能直接加入，請打開 PDF 後用「加入圖片 → 截圖」' : '這不是圖片檔，請選 JPG 或 PNG', 4000); return; }
+  for (const f of pics) {
+    const url = URL.createObjectURL(f);
+    try {
+      const im = new Image(); im.src = url; await im.decode(); const W = im.naturalWidth || 800, H = im.naturalHeight || 600, k = Math.min(1, 2400 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); placeShot(c, '圖片', '圖片已放上白板：可拖曳、縮放；按 📌 可以固定在底下再寫字');
+    } catch (e) { toast('這張圖片打不開，請改用 JPG 或 PNG', 3500); }
+    URL.revokeObjectURL(url);
+  }
+}
+function pickFiles() { const d = app.ownerDocument, i = d.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none'; d.body.appendChild(i); i.onchange = () => { addFiles(i.files); i.remove(); }; i.click(); }
+function onPaste(e) {
+  const f = [...(e.clipboardData ? e.clipboardData.files : [])]; if (f.length) { e.preventDefault(); addFiles(f); return; }
+  if (e.target.closest && e.target.closest('input,.tbox.edit')) return; const txt = e.clipboardData && e.clipboardData.getData('text/plain').trim();
+  if (txt) { e.preventDefault(); textBox({ txt: txt.slice(0, 2000), size: 34, col: night ? '#ffffff' : PLUM }); markDirty(); }
+}
+function dropZone(d) { // d: the document that currently shows the board (page or small window)
+  d.addEventListener('paste', onPaste); d.addEventListener('dragover', e => { e.preventDefault(); board.classList.add('dropping'); }); d.addEventListener('dragleave', e => { if (!e.relatedTarget) board.classList.remove('dropping'); });
+  d.addEventListener('drop', e => { e.preventDefault(); board.classList.remove('dropping'); if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+}
+dropZone(document);
+
 /* ---------- 圖形 (drag out, then pull the white dots to reshape) ---------- */
 const SHAPES = { card: null, label: false };
 const SHP = {
@@ -2389,6 +2468,8 @@ function PI(name, size = 30) {
     case 'column': o = [0, 1, 2].map(c => box(17 + c * 9.5, 5, 8.5, 9, c ? bl2 : cr, c ? bl4 : cr2) + box(17 + c * 9.5, 16, 8.5, 9, c ? bl2 : cr, c ? bl4 : cr2) + box(17 + c * 9.5, 33, 8.5, 10, pe2, pe4)).join('') + ln(4.5, 20.5, 12.5, 20.5, 2.6) + ln(8.5, 16.5, 8.5, 24.5, 2.6) + ln(4, 29, 45, 29, 2.6); break;
     case 'geoboard': o = p('4,4 44,4 4,44', cr) + p('44,4 44,44 4,44', cr2) + p('12,36 20,12 36,20', pe2) + p('12,36 36,20 36,36', pe4); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = 12 + c * 8, y = 12 + r * 8; o += p(`${x},${y - 2} ${x + 2},${y} ${x},${y + 2} ${x - 2},${y}`, dk); } break;
     case 'mask': o = box(6, 8, 36, 32, cr, cr2) + [14, 20].map(y => ln(11, y, 37, y, 2, bl3)).join('') + box(3, 24, 42, 19, bl3, bl4) + p('24,28 31,34.5 17,34.5', cr); break;
+    case 'imgfile': o = p('4,12 18,12 22,17 44,17 44,40 4,40', ye2) + p('4,12 18,12 22,17 4,34', ye1) + box(14, 8, 24, 20, cr, cr2) + p('16,26 23,16 28,22 31,19 36,26', pe3) + p('4,40 9,24 47,24 43,40', pe2) + p('9,24 47,24 4,40', pe1); break;
+    case 'text': o = box(5, 7, 38, 34, cr, cr2) + p('13,14 35,14 35,20 13,20', bl4) + p('21,20 27,20 27,35 21,35', bl3) + ln(38, 12, 38, 36, 2.4, pe4); break;
     case 'phone': o = p('14,3 34,3 14,45', bl2) + p('34,3 34,45 14,45', bl4) + box(17, 8, 14, 28, cr, cr2) + p('17,33 22,25 26,30 28,27 31,33', pe3) + p('24,12 27,15 24,18 21,15', ye2) + ln(22, 40.5, 26, 40.5, 2.2, cr); break;
     case 'day': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (r, t) => `${(24 + r * Math.cos(t)).toFixed(1)},${(24 + r * Math.sin(t)).toFixed(1)}`; o += p(`${q(21, a)} ${q(14, a - .24)} ${q(14, a + .24)}`, ye2); } o += fan(24, 24, 11.5, 8, [ye1, ye2]); break;
     case 'night': o = p('29,5 20,14 18,26 23,37 34,43 20,43 9,34 7,21 14,9', bl4) + p('29,5 14,9 7,21 18,26 20,14', bl2) + p('37,12 39,17 44,19 39,21 37,26 35,21 30,19 35,17', ye2); break;
@@ -2453,7 +2534,7 @@ async function screenshot() {
 function placeShot(c, title = '截圖', msg = '截圖已貼到白板：可拖曳、兩指或滾輪縮放，切到畫筆就能在上面寫') {
   const url = c.toDataURL('image/jpeg', 0.92), bw = board.clientWidth, bh = board.clientHeight, fitK = Math.min(bw * .82 / c.width, bh * .82 / c.height, 1);
   const img = h('img', 'shotimg'); img.src = url; img.draggable = false; img.style.width = Math.round(c.width * fitK) + 'px'; img.style.height = Math.round(c.height * fitK) + 'px';
-  const wrap = h('div'); wrap.appendChild(img); addWidget(title, wrap, { bare: true })._k = { t: 'img', title }; markDirty();
+  const wrap = h('div'); wrap.appendChild(img); pinnable(addWidget(title, wrap, { bare: true }))._k = { t: 'img', title }; markDirty();
   toast(msg, 3500);
 }
 // show the capture full-size in an overlay; drag a box around the part you want and release
@@ -2487,6 +2568,7 @@ const T = {
     { ic: PI('sq60', 42), nm: '三角板 30°60°', en: 'Set Square', fn: () => protractor(2) }]], clock: [PI('clock', 42), '時鐘', 'Clock', clock],
   compass: [PI('compass', 42), '圓規', 'Compass', () => compass()], column: [PI('column', 42), '直式計算', 'Column', () => column()],
   geoboard: [PI('geoboard', 42), '釘板', 'Geoboard', () => geoboard()], mask: [PI('mask', 42), '遮罩', 'Cover', () => mask()],
+  text: [PI('text', 42), '文字', 'Text', () => textBox()],
   numberLine: [PI('numberLine', 42), '數線', 'Number Line', numberLine], fraction: [PI('fraction', 42), '分數', 'Fraction', fraction], tenFrame: [PI('tenFrame', 42), '十格框', 'Ten Frame', tenFrame],
   placeValue: [PI('placeValue', 42), '定位板', 'Place Value', placeValue], hundred: [PI('hundred', 42), '百數表', '100 Chart', hundred],
   rods: [PI('rods', 42), '古氏積木', 'Rods', rods], counters: [PI('counters', 42), '花片', 'Counters', counters],
@@ -2500,7 +2582,7 @@ Object.keys(T).forEach(k => { // remember which tool a window came from, so it c
 });
 const toolItem = k => ({ ic: T[k][0], nm: T[k][1], en: T[k][2], fn: T[k][3], variants: T[k][4] });
 const PAPERS = [['none', PI('p_none', 42), '空白', 'Blank'], ['grid', PI('p_grid', 42), '方格', 'Grid'], ['dots', PI('p_dots', 42), '點格', 'Dots'], ['lines', PI('p_lines', 42), '橫線', 'Lines']];
-const CATS = [['measure', '測量', 'Measure', ['shapes', 'geoboard', 'ruler', 'protractor', 'compass', 'clock', 'convert']], ['number', '數與量', 'Number', ['numberLine', 'fraction', 'tenFrame', 'placeValue', 'column', 'blocks', 'money', 'hundred', 'rods', 'counters']], ['class', '教室', 'Classroom', ['mask', 'calculator', 'picker', 'timer']], ['paper', '紙張', 'Paper']];
+const CATS = [['measure', '測量', 'Measure', ['shapes', 'geoboard', 'ruler', 'protractor', 'compass', 'clock', 'convert']], ['number', '數與量', 'Number', ['numberLine', 'fraction', 'tenFrame', 'placeValue', 'column', 'blocks', 'money', 'hundred', 'rods', 'counters']], ['class', '教室', 'Classroom', ['text', 'mask', 'calculator', 'picker', 'timer']], ['paper', '紙張', 'Paper']];
 let trayFor = null;
 // a tool button with variants: press it and slide up / down to switch, release to open that one
 function slideVariants(b, vs) {
@@ -2593,7 +2675,7 @@ function strokeOn(c, s) {
 }
 function domImage(p, W, H, sc) {
   return new Promise((res, rej) => {
-    const shell = board.cloneNode(false); shell.style.cssText = `position:relative;margin:0;width:${W}px;height:${H}px;border-radius:0;border:0;box-shadow:none;overflow:hidden`;
+    const shell = board.cloneNode(false); shell.style.cssText = `position:relative;margin:0;width:${W}px;height:${H}px;border-radius:0;border:0;box-shadow:none;overflow:hidden`; shell.style.fontFamily = getComputedStyle(app).fontFamily;
     const lay = p.layer.cloneNode(true); lay.style.display = ''; lay.style.transform = ''; shell.appendChild(lay);
     const a = p.layer.querySelectorAll('input'), b = lay.querySelectorAll('input'); a.forEach((x, i) => { if (x.type === 'checkbox') x.checked ? b[i].setAttribute('checked', '') : b[i].removeAttribute('checked'); else b[i].setAttribute('value', x.value); });
     const wrapEl = document.createElementNS('http://www.w3.org/1999/xhtml', 'div'), st = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
@@ -2762,9 +2844,9 @@ function phonePanel() {
 }
 phoneBtn.onclick = phonePanel;
 /* 加入圖片：截圖和手機傳圖合成一顆 */
-const imgBtn = h('button', 'tb', I('<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.700" cy="10" r="1.600"/><path d="M4.500 17l4.800-4 3 2.500 3.200-3.500 4.500 4.500"/>') + '<span>加入圖片</span>'); imgBtn.id = 'imgBtn'; imgBtn.title = '加入圖片：截圖或手機傳圖';
+const imgBtn = h('button', 'tb', I('<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.700" cy="10" r="1.600"/><path d="M4.500 17l4.800-4 3 2.500 3.200-3.500 4.500 4.500"/>') + '<span>加入圖片</span>'); imgBtn.id = 'imgBtn'; imgBtn.title = '加入圖片：電腦裡的圖片、截圖、手機傳圖（也可以 Ctrl＋V 貼上或直接拖進來）';
 q('.tr').insertBefore(imgBtn, q('.tr').firstChild);
-imgBtn.onclick = e => { e.stopPropagation(); openTray(imgBtn, '加入圖片', 'Picture', [{ ic: PI('shot', 42), nm: '截圖', en: 'Screenshot', fn: screenshot }, { ic: PI('phone', 42), nm: '手機傳圖', en: 'Phone', fn: phonePanel }]); };
+imgBtn.onclick = e => { e.stopPropagation(); openTray(imgBtn, '加入圖片', 'Picture', [{ ic: PI('imgfile', 42), nm: '電腦裡的圖片', en: 'File', fn: pickFiles }, { ic: PI('shot', 42), nm: '截圖', en: 'Screenshot', fn: screenshot }, { ic: PI('phone', 42), nm: '手機傳圖', en: 'Phone', fn: phonePanel }]); };
 // 字拿掉後，用 title 保留名稱（滑鼠停留時看得到）
 setTimeout(() => app.querySelectorAll('.rb,.tb,#toolsBtn,.cclr').forEach(b => { if (!b.title) { const t = b.querySelector('span,.wt'); if (t && t.textContent.trim()) b.title = t.textContent.trim(); } }), 0);
 /* 「工具箱」按鈕：用工具箱圖示取代 Σ，比較直覺 */
@@ -2889,7 +2971,7 @@ async function goFloat() {
     document.querySelectorAll('style,link[rel=stylesheet]').forEach(s => pw.document.head.appendChild(s.cloneNode(true)));
     pw.document.title = '數學小浮板'; pw.document.body.appendChild(app);
     placeholder.hidden = false; win = pw; pipWin = pw; updPip(); app.classList.add('floating'); setCompact(true); pw.document.body.style.background = THEMES[theme].body;
-    pw.document.addEventListener('keydown', onKey); pw.addEventListener('resize', fit);
+    pw.document.addEventListener('keydown', onKey); dropZone(pw.document); pw.addEventListener('resize', fit);
     pw.addEventListener('pagehide', () => { app.classList.remove('floating'); setCompact(compactPref); app.classList.remove('mini'); orb.hidden = true; document.body.appendChild(app); placeholder.hidden = true; win = window; pipWin = null; updPip(); requestAnimationFrame(fit); });
     pw.requestAnimationFrame(fit); setTimeout(fit, 300);
   } catch (e) { toast('無法開啟小視窗：' + (e.message || e)); }
@@ -2932,7 +3014,7 @@ const idb = () => AS.db || (AS.db = new Promise((ok, no) => { const r = indexedD
 const reqP = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 function markDirty() { if (!AS.ready) return; const n = Date.now(); if (!AS.since) AS.since = n; clearTimeout(AS.t); AS.t = setTimeout(saveBoard, Math.max(0, Math.min(700, 4000 - (n - AS.since)))); }
 function itemOf(e, imgs) {
-  const o = { ...e._k, x: e._x, y: e._y, a: e._a || 0, s: e._s || 1, rot: e._rot || 0 }; if (e._save) o.st = JSON.parse(JSON.stringify(e._save()));
+  const o = { ...e._k, x: e._x, y: e._y, a: e._a || 0, s: e._s || 1, rot: e._rot || 0 }; if (e._lock) o.lock = true; if (e._save) o.st = JSON.parse(JSON.stringify(e._save()));
   if (o.t === 'rod') { o.v = e.classList.contains('v'); o.num = e.classList.contains('num'); } if (o.t === 'block') o.v = e.classList.contains('v');
   if (o.t === 'img' && imgs) { const im = e.querySelector('img'); if (!e._img) e._img = Date.now().toString(36) + '-' + (++AS.n); o.id = e._img; o.w = im.style.width; o.h = im.style.height; imgs.set(o.id, im.src); }
   return o;
@@ -2966,11 +3048,12 @@ function putBack(o, imgs) {
     case 'compass': return compass({ ...o.st, x: o.x, y: o.y });
   }
   let w = null; lastWidget = null;
-  if (o.t === 'img') { const src = imgs.get(o.id); if (!src) return; const im = h('img', 'shotimg'); im.src = src; im.draggable = false; im.style.width = o.w; im.style.height = o.h; const b = h('div'); b.appendChild(im); w = addWidget(o.title, b, { bare: true }); w._k = { t: 'img', title: o.title }; w._img = o.id; }
+  if (o.t === 'img') { const src = imgs.get(o.id); if (!src) return; const im = h('img', 'shotimg'); im.src = src; im.draggable = false; im.style.width = o.w; im.style.height = o.h; const b = h('div'); b.appendChild(im); w = pinnable(addWidget(o.title, b, { bare: true })); w._k = { t: 'img', title: o.title }; w._img = o.id; }
   else if (o.t === 'column') w = column(o.st);
+  else if (o.t === 'text') w = textBox(o.st);
   else if (o.t === 'geo') w = geoboard(o.st);
   else if (o.t === 'tool' && T[o.k]) { (T[o.k][4] ? T[o.k][4][o.i || 0].fn : T[o.k][3])(); w = lastWidget; }
-  if (w) { w._x = o.x; w._y = o.y; w._a = o.a; w._s = o.s; place(w); }
+  if (w) { w._x = o.x; w._y = o.y; w._a = o.a; w._s = o.s; place(w); if (o.lock) w._pin(true); }
 }
 function rebuild(state, imgs) {
   const m = mode; AS.ready = false; resetPages(); paper = state.paper; SHAPES.label = !!state.label;
