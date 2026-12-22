@@ -802,6 +802,12 @@ header.top{cursor:auto}
 
 .menu .mclose{position:absolute;right:12px;top:10px;height:34px;padding:0 14px;border:0;border-radius:999px;background:#efe1d6;color:#6a5a62;font-size:14px;font-weight:700;box-shadow:none;z-index:2}
 .theme-dash .menu .mclose{background:rgba(255,255,255,.12);color:#F1F5F4}
+
+.wghost{position:absolute;left:0;top:0;z-index:149;pointer-events:none;border-radius:14px;background:rgba(127,159,203,.18);box-shadow:inset 0 0 0 3px rgba(95,130,180,.75)}
+.wghost.grow{background:rgba(210,134,114,.12);box-shadow:inset 0 0 0 3px rgba(210,134,114,.75)}
+
+/* 小視窗時，右下角留位置給「拖曳改大小」的角，避免蓋到「放回網頁」按鈕 */
+#app.floating.low.compact .cbar{padding-right:54px!important}
 </style>
 </head>
 <body>
@@ -2512,17 +2518,26 @@ pipBtn.onclick = goFloat;
 const wgrip = h('div', 'wgrip pipOnly'), wlab = h('div', 'wlab'); wgrip.title = '拖這個角調整視窗大小'; wlab.hidden = true; app.append(wgrip, wlab);
 wgrip.addEventListener('pointerdown', e => {
   const pw = pipWin; if (!pw) return; e.preventDefault(); e.stopPropagation(); try { wgrip.setPointerCapture(e.pointerId); } catch (_) {}
-  const sx = e.screenX, sy = e.screenY, w0 = pw.outerWidth, h0 = pw.outerHeight; let tw = w0, th = h0, last = 0;
-  const apply = () => { try { pw.resizeTo(tw, th); } catch (_) {} };
+  // 瀏覽器規定：小視窗只能在「剛按下或放開」的那一刻改大小，而且每改一次就用掉這個機會。
+  // 所以拖曳時只畫出預覽框，放開時才真的改一次大小（以前邊拖邊改，會把機會用掉，放開時就改不了）。
+  const sx = e.screenX, sy = e.screenY, w0 = pw.outerWidth, h0 = pw.outerHeight, iw = pw.innerWidth, ih = pw.innerHeight; let tw = w0, th = h0, moved = false;
+  const ghost = h('div', 'wghost'); app.appendChild(ghost);
   const mv = ev => {
-    tw = Math.max(320, Math.round(w0 + ev.screenX - sx)); th = Math.max(240, Math.round(h0 + ev.screenY - sy));
-    wlab.hidden = false; wlab.textContent = `${tw} × ${th}　放開就套用`;
-    if (ev.timeStamp - last > 70) { last = ev.timeStamp; apply(); } // follows the finger where the browser allows it
+    tw = Math.max(320, Math.round(w0 + ev.screenX - sx)); th = Math.max(240, Math.round(h0 + ev.screenY - sy)); moved = true;
+    ghost.style.width = Math.min(iw, tw - (w0 - iw)) + 'px'; ghost.style.height = Math.min(ih, th - (h0 - ih)) + 'px';
+    ghost.classList.toggle('grow', tw > w0 || th > h0);
+    wlab.hidden = false; wlab.textContent = `${tw} × ${th}　${tw > w0 + 4 || th > h0 + 4 ? '放開就放大' : '放開就縮小'}`;
   };
   const up = () => {
     wgrip.removeEventListener('pointermove', mv); wgrip.removeEventListener('pointerup', up); wgrip.removeEventListener('pointercancel', up);
-    apply(); wlab.hidden = true;
-    setTimeout(() => { if (pipWin !== pw) return; fit(); if (Math.abs(pw.outerWidth - tw) > 40 || Math.abs(pw.outerHeight - th) > 40) toast('瀏覽器只讓視窗變到這個大小', 3000); }, 400);
+    ghost.remove(); wlab.hidden = true; if (!moved) return;
+    let ok = true; try { pw.resizeTo(tw, th); } catch (_) { ok = false; }
+    setTimeout(() => {
+      if (pipWin !== pw) return; fit();
+      const same = Math.abs(pw.outerWidth - w0) < 8 && Math.abs(pw.outerHeight - h0) < 8;
+      if (!ok || same) toast('這次沒調成功：拖的時間太久瀏覽器就不讓改，請快一點拖完，或改按放大鏡 ＋／－', 4000);
+      else if (Math.abs(pw.outerWidth - tw) > 40 || Math.abs(pw.outerHeight - th) > 40) toast('瀏覽器只讓視窗變到這個大小', 3000);
+    }, 400);
   };
   wgrip.addEventListener('pointermove', mv); wgrip.addEventListener('pointerup', up); wgrip.addEventListener('pointercancel', up);
 });
