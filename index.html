@@ -893,6 +893,24 @@ header.top{cursor:auto}
 .widget .tbar .tc{width:26px;min-width:26px;height:26px;padding:0;box-shadow:0 0 0 1px rgba(80,60,75,.25)}.widget .tbar .tc.on{box-shadow:0 0 0 3px #f0c170}
 .widget .tbar .main{background:#5f82b4;color:#fff}
 #board.dropping::after{content:"放開就貼到白板";position:absolute;inset:12px;z-index:50;display:grid;place-items:center;border-radius:20px;background:rgba(95,130,180,.28);font-size:30px;font-weight:800;color:#3f5f8c;pointer-events:none}
+
+/* 分數牆、九九乘法、統計圖、立體圖形 */
+.fwt{font-size:17px;font-weight:700;fill:#473f4d;text-anchor:middle;dominant-baseline:central}.fwt.s{font-size:13.5px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.15;font-size:17px;text-align:center;margin:0 2px}.fr i{font-style:normal;padding:0 4px}.fr i+i{border-top:2px solid #473f4d}.fr.big{font-size:21px;color:#d0604c}.fr.big i+i{border-color:#d0604c}
+.cans small{font-size:14px;color:#8a7a82}
+.ttg{display:grid;grid-template-columns:repeat(10,42px);gap:3px;justify-content:center;touch-action:none;cursor:pointer}
+.ttg div{height:38px;display:grid;place-items:center;border-radius:9px;font-size:18px;font-weight:700;background:#fffdfb;color:#473f4d}
+.ttg .th{background:#dbe6f4;color:#3f5f8c}.ttg .th.on{background:#5f82b4;color:#fff}.ttg .th.x{cursor:default}
+.ttg .in{background:#fbe0d3}.ttg .hid{color:transparent;background:#c9d3e4}.ttg .in.hid{background:#e3b9ab}.ttg .cur{box-shadow:0 0 0 3px #d0604c}
+.tto{font-size:24px;margin-top:10px}.tto b{font-size:28px}
+.stw .stt{display:block;margin:8px auto 2px;width:70%;text-align:center;font-size:20px;font-weight:700}
+.widget .stt,.widget .stc input{border:0;background:transparent;color:#473f4d;height:32px;border-radius:9px;outline:none;box-shadow:none}.widget .stt:focus,.widget .stc input:focus{background:#fff}
+.stab{display:grid}.stc{display:flex;flex-direction:column;align-items:center;gap:3px}.widget .stc input{width:72px;text-align:center;font-size:15px;font-weight:700;padding:0}
+.stab.pie .stc input{background:var(--c)}
+.stc .snum{height:30px;padding:0 9px;gap:3px}.stc .snum small{display:none}
+.stw .geo+.stab{margin-bottom:10px}
+.sta{font-size:12px;fill:#8a7a82;text-anchor:end;dominant-baseline:central}.stn{font-size:16px;font-weight:800;fill:#473f4d;text-anchor:middle;dominant-baseline:central}
+.sow{width:430px}.sow .row{flex-wrap:wrap;gap:6px}.sow .geo{margin-top:8px;cursor:grab}.sow .slr{margin:8px 0;flex-wrap:nowrap}.sow .slr input{flex:1;height:32px;accent-color:#d28672}.sow .slr small{font-size:14px;font-weight:700;color:#6a5a62}
 </style>
 </head>
 <body>
@@ -1515,8 +1533,10 @@ function addWidget(title, body, { bare = false } = {}) {
   tripleTap(w, e => !e.target.closest('button,input,select,.nodrag,.chip,.snum'), () => closeThing(w));
   wl.appendChild(w);
   const br = board.getBoundingClientRect(), off = (spawn++ % 6) * 26, vw = br.width / VIEW.s, vh = br.height / VIEW.s, L = -VIEW.x / VIEW.s, T = -VIEW.y / VIEW.s;
-  w._x = L + Math.max(10, Math.min(vw - w.offsetWidth - 10, (vw - w.offsetWidth) / 2 - 50 + off));
-  w._y = T + Math.max(16, Math.min(vh - w.offsetHeight - 10, (vh - w.offsetHeight) / 2 - 40 + off));
+  if (!bare) w._s = Math.max(.5, Math.min(1, (vh - 70) / w.offsetHeight, (vw - 20) / w.offsetWidth)); // big tools shrink to fit a small window
+  const W = w.offsetWidth * w._s, H = w.offsetHeight * w._s;
+  w._x = L + Math.max(10, Math.min(vw - W - 10, (vw - W) / 2 - 50 + off));
+  w._y = T + Math.max(8, Math.min(vh - H - (bare ? 10 : 58), (vh - H) / 2 - 40 + off));
   place(w); front(w); setMode('hand'); return w;
 }
 function localPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -2362,6 +2382,162 @@ function dropZone(d) { // d: the document that currently shows the board (page o
 }
 dropZone(document);
 
+/* ---------- 分數牆：在橫條上滑動塗色，虛線對齊看出等值分數 ---------- */
+function fracWall(st) {
+  const S = st || { n: 8, fill: {}, last: 0, lab: true, eq: true }, W = 660, HH = 38, CL = ['#e9a08a', '#8fabd6', '#a9d6bd', '#f2cf7e', '#c4b0de', '#f0b4c8'];
+  const wrap = h('div'), svg = sv('svg', { class: 'geo nodrag' }), out = h('div', 'cans'), row = h('div', 'row'); row.style.justifyContent = 'center';
+  const bL = h('button'), bE = h('button'), bC = h('button', null, '清空');
+  bL.onclick = () => { S.lab = !S.lab; draw(); }; bE.onclick = () => { S.eq = !S.eq; draw(); }; bC.onclick = () => { S.fill = {}; S.last = 0; draw(); };
+  row.append(slideNum('分到幾份', () => S.n, v => { S.n = v; for (const d in S.fill) if (+d > v) delete S.fill[d]; if (S.last > v) S.last = 0; draw(); }, { min: 2, max: 12, px: 24 }), bL, bE, bC);
+  wrap.append(svg, out, row, tip('在橫條上按住左右滑，塗出幾份・點一下塗到那一份'));
+  const fr = (a, b, big) => `<span class="fr${big ? ' big' : ''}"><i>${a}</i><i>${b}</i></span>`;
+  function draw() {
+    const H = S.n * (HH + 4), k = S.fill[S.last] || 0, v = S.last ? k / S.last : 0; let o = '';
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    for (let d = 1; d <= S.n; d++) for (let i = 0; i < d; i++) {
+      const w = W / d, x = i * w, y = (d - 1) * (HH + 4), on = i < (S.fill[d] || 0), c = CL[(d - 1) % 6], cx = x + w / 2, cy = y + HH / 2;
+      o += `<rect x="${x + 1}" y="${y}" width="${w - 2}" height="${HH}" rx="7" fill="${on ? c : '#efe3d8'}"/>`;
+      if (S.lab) o += d === 1 ? `<text x="${cx}" y="${cy}" class="fwt">1</text>` : `<text x="${cx}" y="${cy - 8}" class="fwt s">1</text><path d="M${cx - 7} ${cy}h14" stroke="#473f4d" stroke-width="1.6"/><text x="${cx}" y="${cy + 9}" class="fwt s">${d}</text>`;
+    }
+    if (S.eq && k) o += `<path d="M${Math.max(1.5, Math.min(W - 1.5, v * W))} 0V${H}" stroke="#d0604c" stroke-width="3" stroke-dasharray="8 6"/>`;
+    svg.innerHTML = o; bL.textContent = S.lab ? '藏起分數' : '顯示分數'; bE.textContent = S.eq ? '藏起等值' : '找等值分數'; bE.classList.toggle('main', S.eq);
+    let t = '先在一條上塗色'; if (k) { t = fr(k, S.last, 1); if (S.eq) { const l = []; for (let d = 1; d <= S.n; d++) if (d !== S.last && (k * d) % S.last === 0) l.push(d === 1 ? '1' : fr(k * d / S.last, d)); t += l.length ? ' ＝ ' + l.join(' ＝ ') : '<small>　這面牆上沒有一樣大的</small>'; } } out.innerHTML = t;
+  }
+  svg.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); svg.setPointerCapture(e.pointerId); const p = localPt(svg, e), d = Math.max(1, Math.min(S.n, Math.floor(p.y / (HH + 4)) + 1)), id = e.pointerId, k0 = S.fill[d] || 0, at = x => Math.max(0, Math.min(d, Math.ceil(x / (W / d)))); let moved = false;
+    const set = k => { S.fill[d] = k; S.last = d; draw(); };
+    const mv = ev => { if (ev.pointerId !== id) return; const q = localPt(svg, ev); if (Math.abs(q.x - p.x) > 8) moved = true; if (moved) set(at(q.x)); };
+    const up = ev => { if (ev.pointerId !== id) return; svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); if (!moved && ev.type === 'pointerup') { const k = at(p.x); set(k === k0 && S.last === d ? k - 1 : k); } };
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  });
+  draw(); const w = addWidget(PI('fracWall', 24) + '分數牆', wrap); w._k = { t: 'fracWall' }; w._save = () => S; return w;
+}
+
+/* ---------- 九九乘法表：點一格蓋住／打開，抽一題考考看 ---------- */
+function timesTable(st) {
+  const S = st || { hide: {}, cur: null, ask: false }, wrap = h('div'), g = h('div', 'ttg nodrag'), out = h('div', 'cans tto'), row = h('div', 'row'); row.style.justifyContent = 'center';
+  const mk = (t, fn, c) => { const b = h('button', c, t); b.onclick = () => { fn(); draw(); }; row.appendChild(b); return b; };
+  mk('抽一題', () => { const l = [], all = Object.keys(S.hide).length > 0; for (let r = 1; r < 10; r++) for (let c = 1; c < 10; c++) if ((!all || S.hide[r + '' + c]) && !(S.cur && S.cur[0] === r && S.cur[1] === c)) l.push([r, c]); S.cur = l.length ? l[Math.floor(Math.random() * l.length)] : S.cur; if (S.cur) { S.hide[S.cur.join('')] = 1; S.ask = true; } }, 'main');
+  mk('全部蓋住', () => { for (let r = 1; r < 10; r++) for (let c = 1; c < 10; c++) S.hide[r + '' + c] = 1; S.cur = null; }); mk('全部打開', () => { S.hide = {}; S.cur = null; });
+  wrap.append(g, out, row, tip('點格子蓋住或打開，按住滑過可以一次很多格<br>點左邊或上面的數字，整排一起蓋住或打開'));
+  let cells = {}; { let o = '<div class="th x">×</div>'; for (let c = 1; c < 10; c++) o += `<div class="th" data-c="${c}">${c}</div>`; for (let r = 1; r < 10; r++) { o += `<div class="th" data-r="${r}">${r}</div>`; for (let c = 1; c < 10; c++) o += `<div class="td" data-k="${r}${c}">${r * c}</div>`; } g.innerHTML = o; g.querySelectorAll('.td').forEach(e => { cells[e.dataset.k] = e; }); }
+  function draw() {
+    const [R0, C0] = S.cur || [0, 0]; for (const k in cells) { const r = +k[0], c = +k[1], e = cells[k]; e.className = 'td' + (S.hide[k] ? ' hid' : '') + (r <= R0 && c <= C0 ? ' in' : '') + (r === R0 && c === C0 ? ' cur' : ''); }
+    g.querySelectorAll('[data-r]').forEach(e => e.classList.toggle('on', +e.dataset.r === R0)); g.querySelectorAll('[data-c]').forEach(e => e.classList.toggle('on', +e.dataset.c === C0));
+    out.innerHTML = S.cur ? `${R0} × ${C0} ＝ <b>${S.hide[R0 + '' + C0] ? '？' : R0 * C0}</b>` : '點一格，看它是幾乘幾';
+  }
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); const t = e.target; if (t.dataset.r || t.dataset.c) { const ks = Object.keys(cells).filter(k => t.dataset.r ? k[0] === t.dataset.r : k[1] === t.dataset.c), hide = ks.some(k => !S.hide[k]); ks.forEach(k => { if (hide) S.hide[k] = 1; else delete S.hide[k]; }); draw(); return; }
+    const k = t.dataset.k; if (!k) return; g.setPointerCapture(e.pointerId); const id = e.pointerId, hide = !S.hide[k], put = q => { if (hide) S.hide[q] = 1; else delete S.hide[q]; S.cur = [+q[0], +q[1]]; draw(); }; put(k);
+    const mv = ev => { if (ev.pointerId !== id) return; const u = g.ownerDocument.elementsFromPoint(ev.clientX, ev.clientY).find(x => x.classList && x.classList.contains('td') && g.contains(x)); if (u && (S.cur || []).join('') !== u.dataset.k) put(u.dataset.k); };
+    const up = ev => { if (ev.pointerId !== id) return; g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  draw(); const w = addWidget(PI('timesTable', 24) + '九九乘法表', wrap); w._k = { t: 'timesTable' }; w._save = () => S; return w;
+}
+
+/* ---------- 統計圖：拖長條或圓點改數值，名稱可以打字 ---------- */
+function statChart(st) {
+  const TY = ['長條圖', '折線圖', '圓形圖'], CL = ['#e39f8a', '#8fabd6', '#8ccba9', '#f0c170', '#b79bd6', '#ec9db8', '#7cc0c9', '#c9a98a'];
+  const S = st || { ty: 0, max: 10, title: '喜歡的水果', v: [6, 4, 8, 3], l: ['蘋果', '香蕉', '西瓜', '葡萄'], num: true }, CW = 78, H = 250, L = 44, T = 16;
+  const wrap = h('div', 'stw'), seg = h('div', 'row'), ti = h('input', 'stt'), svg = sv('svg', { class: 'geo nodrag' }), tab = h('div', 'stab nodrag'), row = h('div', 'row'), bN = h('button'); seg.style.justifyContent = row.style.justifyContent = 'center';
+  TY.forEach((n, i) => { const b = h('button', null, n); b.onclick = () => { S.ty = i; draw(); }; seg.appendChild(b); });
+  ti.value = S.title; ti.placeholder = '標題'; ti.oninput = () => { S.title = ti.value; };
+  bN.onclick = () => { S.num = !S.num; draw(); };
+  const mx = slideNum('最大值', () => S.max, v => { S.max = v; S.v = S.v.map(x => Math.min(x, v)); build(); }, { list: [10, 20, 50, 100], cycle: true, px: 40 });
+  row.append(slideNum('項目', () => S.v.length, n => { while (S.v.length < n) { S.v.push(Math.round(S.max / 2)); S.l.push('項目' + S.v.length); } S.v.length = S.l.length = n; build(); }, { min: 2, max: 8, px: 28 }), mx, bN);
+  wrap.append(seg, ti, svg, tab, row, tip('拖長條頂端或圓點改數值，也可以在下面的數字上按住滑動<br>點標題或名稱可以打字'));
+  let nums = [];
+  function build() {
+    tab.innerHTML = ''; nums = []; tab.style.gridTemplateColumns = `repeat(${S.v.length},${CW}px)`; tab.style.marginLeft = L + 'px';
+    S.v.forEach((v, i) => { const c = h('div', 'stc'), a = h('input'), n = slideNum('', () => S.v[i], x => { S.v[i] = x; draw(); }, { min: 0, max: S.max, px: S.max > 30 ? 5 : 12 }); a.value = S.l[i]; a.oninput = () => { S.l[i] = a.value; }; c.style.setProperty('--c', CL[i]); c.append(a, n); tab.appendChild(c); nums.push(n); }); draw();
+  }
+  function draw() {
+    const n = S.v.length, W = L + n * CW + 8, y = v => T + H * (1 - v / S.max), sum = S.v.reduce((a, b) => a + b, 0); let o = '';
+    svg.setAttribute('width', W); svg.setAttribute('height', H + T + 10); svg.setAttribute('viewBox', `0 0 ${W} ${H + T + 10}`); svg.style.cursor = S.ty < 2 ? 'ns-resize' : 'default';
+    if (S.ty < 2) {
+      for (let i = 0; i <= 10; i++) { const v = S.max * i / 10; o += `<path d="M${L} ${y(v)}H${W - 4}" stroke="${i ? '#e6d8cc' : '#473f4d'}" stroke-width="${i ? 1.2 : 2.4}"/><text x="${L - 8}" y="${y(v)}" class="sta">${v}</text>`; } o += `<path d="M${L} ${T - 6}V${y(0)}" stroke="#473f4d" stroke-width="2.4"/>`;
+      const X = i => L + CW * (i + .5);
+      if (S.ty === 1) o += `<polyline points="${S.v.map((v, i) => X(i) + ',' + y(v)).join(' ')}" fill="none" stroke="#5f82b4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      S.v.forEach((v, i) => { o += S.ty ? `<circle cx="${X(i)}" cy="${y(v)}" r="9" fill="#fff" stroke="#d28672" stroke-width="4.500"/>` : `<rect x="${X(i) - 23}" y="${y(v)}" width="46" height="${y(0) - y(v)}" fill="${CL[i]}"/><rect x="${X(i) - 14}" y="${y(v) + 5}" width="28" height="5" rx="2.500" fill="#fff" fill-opacity="${y(0) - y(v) > 18 ? .8 : 0}"/>`; if (S.num) o += `<text x="${X(i)}" y="${y(v) - (S.ty ? 20 : 10)}" class="stn">${v}</text>`; });
+    } else {
+      const cx = W / 2, cy = T + H / 2, r = 122; let a = -Math.PI / 2;
+      if (!sum) o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#efe4d9"/>`;
+      S.v.forEach((v, i) => { if (!v) return; const f = v / sum, b = a + f * 2 * Math.PI, P = t => `${cx + r * Math.cos(t)} ${cy + r * Math.sin(t)}`, m = (a + b) / 2, k = f < .09 ? .82 : .62; o += f > .9999 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${CL[i]}"/>` : `<path d="M${cx} ${cy}L${P(a)}A${r} ${r} 0 ${f > .5 ? 1 : 0} 1 ${P(b)}Z" fill="${CL[i]}" stroke="#fffaf5" stroke-width="2.500"/>`; if (S.num) o += `<text x="${cx + r * k * Math.cos(m)}" y="${cy + r * k * Math.sin(m)}" class="stn">${fmt((f * 100).toFixed(1))}%</text>`; a = b; });
+    }
+    svg.innerHTML = o; [...seg.children].forEach((b, i) => b.classList.toggle('main', i === S.ty)); bN.textContent = S.num ? '藏起數字' : '顯示數字'; nums.forEach(x => x.refresh()); tab.classList.toggle('pie', S.ty === 2);
+  }
+  svg.addEventListener('pointerdown', e => {
+    if (S.ty === 2) return; const p = localPt(svg, e), i = Math.floor((p.x - L) / CW); if (i < 0 || i >= S.v.length) return; e.preventDefault(); e.stopPropagation(); svg.setPointerCapture(e.pointerId); const id = e.pointerId, v0 = S.v[i];
+    const mv = ev => { if (ev.pointerId !== id) return; const q = localPt(svg, ev); S.v[i] = Math.max(0, Math.min(S.max, Math.round(v0 + (p.y - q.y) / H * S.max))); draw(); };
+    const up = ev => { if (ev.pointerId !== id) return; svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  });
+  build(); const w = addWidget(PI('statChart', 24) + '統計圖', wrap); w._k = { t: 'statChart' }; w._save = () => S; return w;
+}
+
+/* ---------- 立體圖形：拖曳旋轉，攤開成展開圖 ----------
+   every solid is stored as its net: flat faces in a tree, each hinged to its parent along one edge.
+   folding turns each face about its hinge; at 0 it is the net, at 1 the closed solid. */
+const SOLID = (() => {
+  const TAU = Math.PI * 2, reg = (n, a, b) => { // regular n-gon to the right of the edge a→b
+    const L = [a, b]; let ang = Math.atan2(b[1] - a[1], b[0] - a[0]); const s = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 2; i < n; i++) { ang -= TAU / n; const q = L[i - 1]; L.push([q[0] + s * Math.cos(ang), q[1] + s * Math.sin(ang)]); } return L;
+  };
+  const prism = (L, hh, curve) => { // side faces in a strip, one base above and one below
+    const n = L.length, F = [], m = Math.min(n - 1, curve ? n >> 1 : 1); let x = 0; const X = [0]; L.forEach(l => X.push(x += l)); const turn = n === 4 ? Math.PI / 2 : TAU / n;
+    const side = i => ({ p: [[X[i], 0], [X[i + 1], 0], [X[i + 1], hh], [X[i], hh]], k: 's', e: curve ? [1, i === n - 1 ? 1 : 0, 1, i === 0 ? 1 : 0] : null }), id = {};
+    F.push({ ...side(m), up: -1 }); id[m] = 0; for (let i = m + 1; i < n; i++) { F.push({ ...side(i), up: id[i - 1], h: [[X[i], 0], [X[i], hh]], a: turn }); id[i] = F.length - 1; } for (let i = m - 1; i >= 0; i--) { F.push({ ...side(i), up: id[i + 1], h: [[X[i + 1], 0], [X[i + 1], hh]], a: turn }); id[i] = F.length - 1; }
+    const a = [X[m], 0], b = [X[m + 1], 0], c = [X[m + 1], hh], d = [X[m], hh], o = L[(m + 1) % n], sq = n === 4;
+    F.push({ p: sq ? [a, b, [b[0], -o], [a[0], -o]] : reg(n, a, b), k: 'b', up: 0, h: [a, b], a: Math.PI / 2 }, { p: sq ? [c, d, [d[0], hh + o], [c[0], hh + o]] : reg(n, c, d), k: 'b', up: 0, h: [c, d], a: Math.PI / 2 });
+    return { F, wall: true };
+  };
+  const pyramid = (n, s, H, curve) => {
+    const r = s / 2 / Math.sin(Math.PI / n), ra = r * Math.cos(Math.PI / n), l = Math.hypot(H, ra), B = []; for (let i = 0; i < n; i++) { const t = -Math.PI / 2 + Math.PI / n * (2 * i - 1); B.push([r * Math.cos(t), r * Math.sin(t)]); }
+    const F = [{ p: B, k: 'b', up: -1 }], fold = Math.PI - Math.atan2(H, ra);
+    if (!curve) { for (let i = 0; i < n; i++) { const a = B[i], b = B[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = l / ra; F.push({ p: [a, b, [m[0] * (1 + q), m[1] * (1 + q)]], k: 's', up: 0, h: [a, b], a: fold }); } return { F }; }
+    const edge = Math.hypot(l, s / 2), da = 2 * Math.asin(s / 2 / edge), A = [0, -ra - l], tn = Math.acos((H * H * Math.cos(TAU / n) + ra * ra) / (l * l)), P = j => [edge * Math.sin(j * da), A[1] + edge * Math.cos(j * da)], half = n >> 1;
+    const tri = i => ({ p: [P(i - .5), P(i + .5), A], k: 's', e: [1, i === n - half - 1 ? 1 : 0, i === -half ? 1 : 0] }); F.push({ ...tri(0), up: 0, h: [P(-.5), P(.5)], a: fold }); let up = 1;
+    for (let i = 1; i < n - half; i++) { F.push({ ...tri(i), up, h: [P(i - .5), A], a: tn }); up = F.length - 1; } up = 1; for (let i = -1; i >= -half; i--) { F.push({ ...tri(i), up, h: [P(i + .5), A], a: tn }); up = F.length - 1; } return { F };
+  };
+  const N = 40, chord = r => 2 * r * Math.sin(Math.PI / N);
+  return { 正方體: [prism([2, 2, 2, 2], 2), '6 個面・12 條邊・8 個頂點'], 長方體: [prism([1.6, 3, 1.6, 3], 2), '6 個面・12 條邊・8 個頂點'], 三角柱: [prism([2, 2, 2], 2.8), '5 個面・9 條邊・6 個頂點'], 六角柱: [prism([1.3, 1.3, 1.3, 1.3, 1.3, 1.3], 2.6), '8 個面・18 條邊・12 個頂點'], 三角錐: [pyramid(3, 2.6, 2.2), '4 個面・6 條邊・4 個頂點'], 四角錐: [pyramid(4, 2.2, 2.3), '5 個面・8 條邊・5 個頂點'], 圓柱: [prism(Array(N).fill(chord(1.1)), 2.5, true), '2 個圓形底面・1 個曲面，曲面攤開是長方形'], 圓錐: [pyramid(N, chord(1.2), 2.5, true), '1 個圓形底面・1 個曲面，曲面攤開是扇形'] };
+})();
+function foldSolid(sol, t) { // 3D corners of every face at fold amount t
+  const M = [], out = []; sol.F.forEach((f, i) => {
+    const up = f.up < 0 ? q => q : M[f.up]; if (f.up < 0) M[i] = up; else {
+      let [a, b] = f.h; const c = f.p.reduce((s, q) => [s[0] + q[0] / f.p.length, s[1] + q[1] / f.p.length], [0, 0]); if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) [a, b] = [b, a];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, C = Math.cos(f.a * t), Z = Math.sin(f.a * t);
+      M[i] = ([x, y, z]) => { const dx = x - a[0], dy = y - a[1], al = dx * ux + dy * uy, pe = -dx * uy + dy * ux, p2 = pe * C - z * Z, z2 = pe * Z + z * C; return up([a[0] + al * ux - p2 * uy, a[1] + al * uy + p2 * ux, z2]); };
+    }
+    out.push(f.p.map(q => { const r = M[i]([q[0], q[1], 0]); return sol.wall ? [r[0], r[2], r[1]] : r; }));
+  }); return out;
+}
+function solid(st) {
+  const S = st || { k: '正方體', yaw: .6, pit: .42, open: 0, see: false, info: false }, SZ = 400, HT = 330, wrap = h('div', 'sow'), pickR = h('div', 'row'), svg = sv('svg', { class: 'geo nodrag', width: SZ, height: HT, viewBox: `0 0 ${SZ} ${HT}` }), out = h('div', 'cans'), sl = h('div', 'row slr', '<small>立體</small><input type="range" min="0" max="100"><small>展開</small>'), row = h('div', 'row'), rg = sl.querySelector('input'); pickR.style.justifyContent = row.style.justifyContent = sl.style.justifyContent = 'center'; let anim = 0;
+  Object.keys(SOLID).forEach(k => { const b = h('button', null, k); b.onclick = () => { S.k = k; draw(); }; pickR.appendChild(b); });
+  const bA = h('button', 'main'), bS = h('button'), bI = h('button'); row.append(bA, bS, bI); bS.onclick = () => { S.see = !S.see; draw(); }; bI.onclick = () => { S.info = !S.info; draw(); };
+  bA.onclick = () => { const me = ++anim, a = S.open, z = a > .5 ? 0 : 1, t0 = performance.now(), f = () => { if (me !== anim) return; const k = Math.min(1, (performance.now() - t0) / 1800), e = k * k * (3 - 2 * k); S.open = a + (z - a) * e; draw(); if (k < 1) win.requestAnimationFrame(f); else markDirty(); }; f(); };
+  rg.oninput = () => { anim++; S.open = rg.value / 100; draw(); };
+  wrap.append(pickR, svg, sl, out, row, tip('在圖上拖曳可以轉動・拉滑桿慢慢攤開'));
+  function draw() {
+    const [sol, info] = SOLID[S.k], faces = foldSolid(sol, 1 - S.open), g = S.open * S.open * (3 - 2 * S.open), yaw = S.yaw * (1 - g), pit = S.pit * (1 - g) + (sol.wall ? 0 : Math.PI / 2) * g;
+    const all = faces.flat(), lo = [0, 1, 2].map(i => Math.min(...all.map(q => q[i]))), hi = [0, 1, 2].map(i => Math.max(...all.map(q => q[i]))), c = lo.map((v, i) => (v + hi[i]) / 2), rad = Math.max(...all.map(q => Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2])));
+    const flat = Math.min((SZ - 30) / (hi[0] - lo[0]), (HT - 24) / Math.max(.1, sol.wall ? hi[2] - lo[2] : hi[1] - lo[1])), k = (HT / 2 - 14) / rad * (1 - g) + flat * g, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+    const P = q => { const x = q[0] - c[0], y = q[1] - c[1], z = q[2] - c[2], X = x * cy - y * sy, Y = x * sy + y * cy; return [SZ / 2 + X * k, HT / 2 - (z * cp + Y * sp) * k, Y * cp - z * sp]; };
+    const L = faces.map((f, i) => { const p = f.map(P), a = f[0], b = f[1], d = f[2], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], ln = Math.hypot(...m) || 1, nx = (m[0] * cy - m[1] * sy) / ln, ny = (m[0] * sy + m[1] * cy) / ln, nz = m[2] / ln, sg = ny * cp - nz * sp > 0 ? -1 : 1; return { i, p, z: p.reduce((s, q) => s + q[2], 0) / p.length, lit: sg * (-.35 * nx - .45 * ny + .82 * nz) }; }).sort((a, b) => b.z - a.z);
+    const XY = q => q[0].toFixed(1) + ',' + q[1].toFixed(1);
+    svg.innerHTML = `<rect width="${SZ}" height="${HT}" rx="20" fill="#fbf3ea"/>` + L.map(({ i, p, lit }) => { const f = sol.F[i], c0 = shade(f.k === 'b' ? '#eba48e' : '#8fb0dd', Math.max(-.28, Math.min(.34, (lit - .35) * .5))), whole = !f.e; return `<polygon points="${p.map(XY).join(' ')}" fill="${c0}" fill-opacity="${S.see ? .38 : 1}" stroke="${whole ? '#473f4d' : c0}" stroke-opacity="${whole || !S.see ? 1 : 0}" stroke-width="${whole ? 2.2 : .8}" stroke-linejoin="round"/>` + (whole ? '' : f.e.map((on, j) => on && (j !== 1 && !(f.p.length === 4 && j === 3) && !(f.p.length === 3 && j === 2) || S.open > .02) ? `<path d="M${XY(p[j])}L${XY(p[(j + 1) % p.length])}" stroke="#473f4d" stroke-width="2.200" stroke-linecap="round"/>` : '').join('')); }).join('');
+    [...pickR.children].forEach(b => b.classList.toggle('main', b.textContent === S.k)); rg.value = Math.round(S.open * 100); bA.textContent = S.open > .5 ? '合起來' : '攤開'; bS.textContent = S.see ? '不透明' : '透明看裡面'; bI.textContent = S.info ? '藏起說明' : '數面、邊、頂點'; if (sol.F[1].e) bI.textContent = S.info ? '藏起說明' : '看說明'; out.hidden = !S.info; out.textContent = info;
+  }
+  svg.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); svg.setPointerCapture(e.pointerId); const id = e.pointerId, sx = e.clientX, sy = e.clientY, a = S.yaw, b = S.pit;
+    const mv = ev => { if (ev.pointerId !== id) return; S.yaw = a + (ev.clientX - sx) * .011; S.pit = Math.max(-1.5, Math.min(1.5, b + (ev.clientY - sy) * .011)); draw(); };
+    const up = ev => { if (ev.pointerId !== id) return; svg.removeEventListener('pointermove', mv); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  });
+  draw(); const w = addWidget(PI('solid', 24) + '立體圖形', wrap); w._k = { t: 'solid' }; w._save = () => S; return w;
+}
+
 /* ---------- 圖形 (drag out, then pull the white dots to reshape) ---------- */
 const SHAPES = { card: null, label: false };
 const SHP = {
@@ -2470,6 +2646,10 @@ function PI(name, size = 30) {
     case 'mask': o = box(6, 8, 36, 32, cr, cr2) + [14, 20].map(y => ln(11, y, 37, y, 2, bl3)).join('') + box(3, 24, 42, 19, bl3, bl4) + p('24,28 31,34.5 17,34.5', cr); break;
     case 'imgfile': o = p('4,12 18,12 22,17 44,17 44,40 4,40', ye2) + p('4,12 18,12 22,17 4,34', ye1) + box(14, 8, 24, 20, cr, cr2) + p('16,26 23,16 28,22 31,19 36,26', pe3) + p('4,40 9,24 47,24 43,40', pe2) + p('9,24 47,24 4,40', pe1); break;
     case 'text': o = box(5, 7, 38, 34, cr, cr2) + p('13,14 35,14 35,20 13,20', bl4) + p('21,20 27,20 27,35 21,35', bl3) + ln(38, 12, 38, 36, 2.4, pe4); break;
+    case 'fracWall': o = box(4, 7, 40, 7, pe3, pe4) + [0, 1].map(i => box(4 + i * 20.5, 16, 19.5, 7, i ? cr : bl2, i ? cr2 : bl4)).join('') + [0, 1, 2].map(i => box(4 + i * 13.7, 25, 12.6, 7, i ? cr : gr1, i ? cr2 : gr2)).join('') + [0, 1, 2, 3].map(i => box(4 + i * 10.3, 34, 9.2, 7, i > 1 ? cr : ye1, i > 1 ? cr2 : ye2)).join(''); break;
+    case 'timesTable': for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const hd = !r || !c, on = r <= 2 && c <= 2; o += box(5 + c * 9.6, 5 + r * 9.6, 8.8, 8.8, hd ? bl2 : on ? pe2 : cr, hd ? bl4 : on ? pe4 : cr2); } o += ln(7.4, 7.4, 11.4, 11.4, 1.8, cr) + ln(11.4, 7.4, 7.4, 11.4, 1.8, cr); break;
+    case 'statChart': o = box(10, 24, 8, 17, pe2, pe4) + box(21, 13, 8, 28, bl2, bl4) + box(32, 19, 8, 22, gr1, gr2) + ln(6, 6, 6, 42, 2.4) + ln(6, 42, 44, 42, 2.4); break;
+    case 'solid': o = p('24,4 42,13 24,22 6,13', cr) + p('6,13 24,22 24,44 6,34', bl2) + p('42,13 24,22 24,44 42,34', bl4); break;
     case 'phone': o = p('14,3 34,3 14,45', bl2) + p('34,3 34,45 14,45', bl4) + box(17, 8, 14, 28, cr, cr2) + p('17,33 22,25 26,30 28,27 31,33', pe3) + p('24,12 27,15 24,18 21,15', ye2) + ln(22, 40.5, 26, 40.5, 2.2, cr); break;
     case 'day': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (r, t) => `${(24 + r * Math.cos(t)).toFixed(1)},${(24 + r * Math.sin(t)).toFixed(1)}`; o += p(`${q(21, a)} ${q(14, a - .24)} ${q(14, a + .24)}`, ye2); } o += fan(24, 24, 11.5, 8, [ye1, ye2]); break;
     case 'night': o = p('29,5 20,14 18,26 23,37 34,43 20,43 9,34 7,21 14,9', bl4) + p('29,5 14,9 7,21 18,26 20,14', bl2) + p('37,12 39,17 44,19 39,21 37,26 35,21 30,19 35,17', ye2); break;
@@ -2569,6 +2749,7 @@ const T = {
   compass: [PI('compass', 42), '圓規', 'Compass', () => compass()], column: [PI('column', 42), '直式計算', 'Column', () => column()],
   geoboard: [PI('geoboard', 42), '釘板', 'Geoboard', () => geoboard()], mask: [PI('mask', 42), '遮罩', 'Cover', () => mask()],
   text: [PI('text', 42), '文字', 'Text', () => textBox()],
+  solid: [PI('solid', 42), '立體圖形', 'Solids', () => solid()], fracWall: [PI('fracWall', 42), '分數牆', 'Fraction Wall', () => fracWall()], timesTable: [PI('timesTable', 42), '九九乘法', 'Times Table', () => timesTable()], statChart: [PI('statChart', 42), '統計圖', 'Chart', () => statChart()],
   numberLine: [PI('numberLine', 42), '數線', 'Number Line', numberLine], fraction: [PI('fraction', 42), '分數', 'Fraction', fraction], tenFrame: [PI('tenFrame', 42), '十格框', 'Ten Frame', tenFrame],
   placeValue: [PI('placeValue', 42), '定位板', 'Place Value', placeValue], hundred: [PI('hundred', 42), '百數表', '100 Chart', hundred],
   rods: [PI('rods', 42), '古氏積木', 'Rods', rods], counters: [PI('counters', 42), '花片', 'Counters', counters],
@@ -2582,7 +2763,7 @@ Object.keys(T).forEach(k => { // remember which tool a window came from, so it c
 });
 const toolItem = k => ({ ic: T[k][0], nm: T[k][1], en: T[k][2], fn: T[k][3], variants: T[k][4] });
 const PAPERS = [['none', PI('p_none', 42), '空白', 'Blank'], ['grid', PI('p_grid', 42), '方格', 'Grid'], ['dots', PI('p_dots', 42), '點格', 'Dots'], ['lines', PI('p_lines', 42), '橫線', 'Lines']];
-const CATS = [['measure', '測量', 'Measure', ['shapes', 'geoboard', 'ruler', 'protractor', 'compass', 'clock', 'convert']], ['number', '數與量', 'Number', ['numberLine', 'fraction', 'tenFrame', 'placeValue', 'column', 'blocks', 'money', 'hundred', 'rods', 'counters']], ['class', '教室', 'Classroom', ['text', 'mask', 'calculator', 'picker', 'timer']], ['paper', '紙張', 'Paper']];
+const CATS = [['measure', '測量', 'Measure', ['shapes', 'solid', 'geoboard', 'ruler', 'protractor', 'compass', 'clock', 'convert']], ['number', '數與量', 'Number', ['numberLine', 'fraction', 'fracWall', 'tenFrame', 'placeValue', 'column', 'timesTable', 'statChart', 'blocks', 'money', 'hundred', 'rods', 'counters']], ['class', '教室', 'Classroom', ['text', 'mask', 'calculator', 'picker', 'timer']], ['paper', '紙張', 'Paper']];
 let trayFor = null;
 // a tool button with variants: press it and slide up / down to switch, release to open that one
 function slideVariants(b, vs) {
@@ -3036,6 +3217,7 @@ async function saveBoard() {
   } catch (e) { AS.imgs.clear(); }
 }
 function resetPages() { deselectPiece(); closeTray(); pages.forEach(p => [...p.layer.querySelectorAll('.widget')].forEach(w => w.dispatchEvent(new Event('closed')))); pages.slice(1).forEach(p => p.layer.remove()); pages.forEach(p => { p.top && p.top.remove(); p.top = null; }); pages.length = 1; pages[0].layer.innerHTML = ''; Object.assign(pages[0], { strokes: [], redo: [], cleared: null, gone: null }); loadPage(0); }
+const KEEP = { fracWall, timesTable, statChart, solid };
 function putBack(o, imgs) {
   const spin = el => { if (o.rot) { el._rot = o.rot; applyRot(el); } return el; };
   switch (o.t) {
@@ -3052,6 +3234,7 @@ function putBack(o, imgs) {
   else if (o.t === 'column') w = column(o.st);
   else if (o.t === 'text') w = textBox(o.st);
   else if (o.t === 'geo') w = geoboard(o.st);
+  else if (KEEP[o.t]) w = KEEP[o.t](o.st);
   else if (o.t === 'tool' && T[o.k]) { (T[o.k][4] ? T[o.k][4][o.i || 0].fn : T[o.k][3])(); w = lastWidget; }
   if (w) { w._x = o.x; w._y = o.y; w._a = o.a; w._s = o.s; place(w); if (o.lock) w._pin(true); }
 }
