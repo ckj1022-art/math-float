@@ -935,7 +935,7 @@ const ICON = {
   newpage: I('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M12 9v6M9 12h6"/>'),
   back: I('<rect x="4" y="5" width="16" height="13" rx="3"/><path d="M12 9v6M9 12l3 3 3-3"/>')
 };
-const MODES = { hand: ['操作', 'Select'], pen: ['畫筆', 'Pen'], hl: ['螢光筆', 'Marker'], line: ['直線', 'Line'], eraser: ['橡皮擦', 'Eraser'], lasso: ['圈選移動', 'Lasso'] };
+const MODES = { hand: ['操作', 'Select'], pen: ['畫筆', 'Pen'], hl: ['螢光筆', 'Marker'], eraser: ['橡皮擦', 'Eraser'], lasso: ['圈選移動', 'Lasso'] };
 const COLORS = [PLUM, '#e0466f', '#3b74d9', '#2f9e6e', '#e3a21a', '#ffffff'];
 
 function setStrokes(a) { strokes.length = 0; for (const x of a) strokes.push(x); }
@@ -959,7 +959,7 @@ function redo() { clearSel(); if (redoStack.length) { const k = redoStack.pop();
 function clearInk() { clearSel(); if (!strokes.length) return; cleared = strokes.splice(0); redraw(); toast('已清除筆跡（按「復原」可以救回來）'); }
 function applyBg() { board.className = (paper === 'none' ? '' : 'bg-' + paper) + (night ? ' night' : ''); if (typeof applyView === 'function') try { applyView(); } catch (e) { } }
 
-for (const m in MODES) { const b = h('button', 'rb', ICON[m] + `<span>${MODES[m][0]}</span>`); b.dataset.mode = m; b.title = MODES[m][0] + (m === 'hand' ? '' : m === 'lasso' ? '（圈起筆跡和積木，拖著走）' : '（長按後拖曳可調粗細）'); if (m === 'hand' || m === 'lasso') b.onclick = () => setMode(m); else pressSize(b, m); q('#modes').appendChild(b); }
+for (const m in MODES) { const b = h('button', 'rb', ICON[m] + `<span>${MODES[m][0]}</span>`); b.dataset.mode = m; b.title = MODES[m][0] + (m === 'hand' ? '' : m === 'lasso' ? '（圈起筆跡和積木，拖著走）' : (m === 'eraser' ? '（長按後拖曳可調粗細）' : '（畫完停住半秒會變直線・長按後拖曳可調粗細）')); if (m === 'hand' || m === 'lasso') b.onclick = () => setMode(m); else pressSize(b, m); q('#modes').appendChild(b); }
 [['undo', '復原', undo, ''], ['redo', '重做', redo, ''], ['trash', '清除', clearInk, ' danger']].forEach(([ic, nm, fn, c]) => { const b = h('button', 'rb' + c, ICON[ic] + `<span>${nm}</span>`); b.title = nm; b.onclick = fn; q('#acts').appendChild(b); });
 { // 清除: tap = ink only, hold about a second = the whole page
   const b = q('#acts').lastElementChild; let t = 0, fired = false; b.title = '清除筆跡（長按一秒：清除整頁）'; b.style.touchAction = 'none';
@@ -1139,7 +1139,7 @@ function openQuick(cx, cy) {
   const x = Math.max(R + 34, Math.min(fr.width - R - 34, cx - fr.left)), y = Math.max(R + 34, Math.min(fr.height - R - 34, cy - fr.top));
   m.style.left = x + 'px'; m.style.top = y + 'px';
   const acts = [
-    ['hand', '操作', () => setMode('hand')], ['pen', '畫筆', () => setMode('pen')], ['hl', '螢光筆', () => setMode('hl')], ['line', '直線', () => setMode('line')],
+    ['hand', '操作', () => setMode('hand')], ['pen', '畫筆', () => setMode('pen')], ['hl', '螢光筆', () => setMode('hl')],
     ['eraser', '橡皮擦', () => setMode('eraser')], ['undo', '復原', () => undo()], ['lasso', '圈選', () => setMode('lasso')], ['trash', '清除', () => clearInk()], ['newpage', '新頁', () => addPages(1)]
   ];
   acts.forEach(([ic, nm, fn], i) => {
