@@ -808,6 +808,15 @@ header.top{cursor:auto}
 
 /* 小視窗時，右下角留位置給「拖曳改大小」的角，避免蓋到「放回網頁」按鈕 */
 #app.floating.low.compact .cbar{padding-right:54px!important}
+
+/* 只留圖示，不顯示中文字（滑鼠停在上面仍會出現名稱） */
+#app.compact .cbar .rb span,#app.compact .cbar .tb span,#app.compact .cbar #toolsBtn .wt,#app.compact .cbar .cclr span{display:none!important}
+#app.compact .cbar .rb,#app.compact .cbar .tb,#app.compact .cbar #toolsBtn,#app.compact .cbar .cclr{flex-direction:row!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;justify-content:center}
+#app.compact .cbar svg{width:21px!important;height:21px!important}
+@media (min-width:1200px){
+  #app.compact .cbar .rb,#app.compact .cbar .tb,#app.compact .cbar #toolsBtn,#app.compact .cbar .cclr{width:50px!important;min-width:50px!important;height:50px!important}
+  #app.compact .cbar svg{width:24px!important;height:24px!important}
+}
 </style>
 </head>
 <body>
@@ -2399,6 +2408,8 @@ function phonePanel() {
   if (PH.peer && PH.peer.open) phoneStatus(PH.conns.size ? `已連線 ${PH.conns.size} 支手機` : '等待手機掃描…', PH.conns.size > 0);
 }
 phoneBtn.onclick = phonePanel;
+// 字拿掉後，用 title 保留名稱（滑鼠停留時看得到）
+setTimeout(() => app.querySelectorAll('.rb,.tb,#toolsBtn,.cclr').forEach(b => { if (!b.title) { const t = b.querySelector('span,.wt'); if (t && t.textContent.trim()) b.title = t.textContent.trim(); } }), 0);
 /* 「工具箱」按鈕：用工具箱圖示取代 Σ，比較直覺 */
 q('#toolsBtn').innerHTML = I('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M8.5 8V6a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0115.5 6v2M3 13.5h18M10.5 12.5v2.5h3v-2.5"/>') + '<span class="wt">工具箱</span>';
 q('#toolsBtn').title = '打開工具箱：所有數學工具和紙張';
