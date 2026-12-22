@@ -525,7 +525,7 @@ header.top{cursor:auto}
 .cropper .cstage{overflow:hidden;border-radius:4px}
 .cropper .cbtns{display:flex;gap:10px}
 .cropper .cbtns button{height:40px;padding:0 20px;font-size:15px;font-weight:700}
-@media (max-width:600px){ #shotBtn{display:none} }
+@media (max-width:600px){ #shotBtn,#phoneBtn{display:none} }
 .ugrid{display:grid;gap:2px;justify-content:center;touch-action:none;margin:4px 0 8px}
 .uh{font-size:13px;font-weight:800;color:#473f4d;text-align:center;padding:5px 2px;border-radius:9px 9px 0 0;line-height:1.25;cursor:pointer;display:grid;place-items:center;min-height:42px}
 .uh.on{box-shadow:inset 0 0 0 2.5px #5f82b4;color:#33507c}
@@ -561,7 +561,7 @@ header.top{cursor:auto}
 .cbar .wide::before{content:"Σ";font-size:17px}
 .cbar .tr{height:auto;gap:4px;margin-left:auto;display:flex}
 .cbar .tb{height:32px;padding:0 8px}
-.cbar #shotBtn{display:flex}
+.cbar #shotBtn,.cbar #phoneBtn{display:flex}
 .cgem{width:32px;height:32px;min-width:32px;padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center}
 .cgem i{display:block;width:24px;height:24px;background:center/contain no-repeat var(--gem)}
 .compact .pager{bottom:6px;padding:3px 6px}
@@ -731,8 +731,8 @@ header.top{cursor:auto}
 #app.low:not(.compact) .rail .cclr,#app.low:not(.compact) .rail .wide{height:38px!important;padding:0 13px!important;font-size:13px}
 #app.low:not(.compact) .rail .pill{height:38px!important;padding:0 12px!important}
 #app.low:not(.compact) .rail .pill b{font-size:14.5px!important}
-#app.low:not(.compact) .rail #shotBtn{display:flex;height:38px;padding:0 13px;border-radius:999px;font-size:13px;box-shadow:3px 3px 7px rgba(120,95,100,.2),-3px -3px 7px #fff}
-@media (max-width:1180px){ #app.low:not(.compact) .rail .rb{width:38px!important;padding:0!important} #app.low:not(.compact) .rail #shotBtn span{display:none} }
+#app.low:not(.compact) .rail #shotBtn,#app.low:not(.compact) .rail #phoneBtn{display:flex;height:38px;padding:0 13px;border-radius:999px;font-size:13px;box-shadow:3px 3px 7px rgba(120,95,100,.2),-3px -3px 7px #fff}
+@media (max-width:1180px){ #app.low:not(.compact) .rail .rb{width:38px!important;padding:0!important} #app.low:not(.compact) .rail #shotBtn span,#app.low:not(.compact) .rail #phoneBtn span{display:none} }
 
 /* 全部工具：分組、較寬、較矮 */
 #app .menu.all{width:min(840px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;padding:12px 14px}
@@ -747,6 +747,61 @@ header.top{cursor:auto}
 #app.low:not(.compact) .rail .wide{font-size:15px!important}
 #app.low:not(.compact) .rail .wide .wt{font-size:13px}
 @media (max-width:1180px),(max-height:560px){ #app.low:not(.compact) .rail .wide .wt{display:none} #app.low:not(.compact) .rail .wide{font-size:18px!important} }
+
+/* 手機傳圖面板（用底色分區，不加邊框） */
+.phpanel{position:absolute;z-index:310;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fffaf5;border-radius:26px;padding:20px 22px 16px;box-shadow:0 24px 60px -18px rgba(60,40,60,.55);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#473f4d}
+.phpanel .px{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;padding:0;border:0;background:#f3e6dc;font-size:15px}
+.phpanel .pt{font-size:20px;font-weight:800}
+.phpanel .pqr{width:230px;height:230px;background:#fff;border-radius:18px;display:grid;place-items:center;padding:8px;box-sizing:border-box}
+.phpanel .pqr svg{width:100%;height:100%}
+.phpanel .pnourl{font-size:14px;color:#8a5a4c;line-height:1.6}
+.phpanel .pinfo{font-size:14px;line-height:1.6;color:#6a5a62}
+.phpanel .pcodebox{font-size:13px;color:#8a7a82;background:#f6ece4;border-radius:12px;padding:6px 14px}
+.phpanel .pcode{font-size:22px;letter-spacing:.25em;color:#473f4d;margin-left:6px;font-family:ui-monospace,Consolas,monospace}
+.phpanel .pstat{font-size:14px;font-weight:700;color:#a9614f;background:#f9e3d8;border-radius:999px;padding:6px 14px}
+.phpanel .pstat.ok{color:#2f7a55;background:#dcefe3}
+.phpanel .purl{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:center}
+.phpanel .purl[hidden]{display:none}
+.phpanel .purl small{width:100%;font-size:12px;color:#8a7a82}
+.phpanel .purl input{flex:1;min-width:0;height:36px;border:0;border-radius:10px;background:#f3e6dc;padding:0 10px;font-size:14px;color:#473f4d}
+.phpanel .purl button{height:36px;padding:0 14px;border:0;border-radius:10px;background:#d28672;color:#fff;font-weight:700}
+.phpanel .pedit{border:0;background:transparent;box-shadow:none;font-size:12px;color:#a4959b;text-decoration:underline;height:auto;padding:2px}
+
+/* 工具箱按鈕：圖示＋文字，不再用 Σ */
+#toolsBtn::before{content:none!important;display:none!important}
+#toolsBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#toolsBtn svg{width:20px;height:20px;flex:none}
+#toolsBtn .wt{font-size:13px;font-weight:700}
+.cbar #toolsBtn .wt{display:none}
+/* 頁籤加上小圖示 */
+.pill{flex-direction:row!important;align-items:center;gap:6px!important}
+.pill .pi{width:22px;height:22px;flex:none}
+#app.low:not(.compact) .rail .pill{padding:0 12px 0 9px!important}
+
+/* 窄畫面與浮動精簡列：按鈕改成「圖示在上、小字在下」，不用猜圖示 */
+@media (max-width:1180px){
+  #app.low:not(.compact) .rail .rb,#app.low:not(.compact) .rail #shotBtn,#app.low:not(.compact) .rail #phoneBtn,#app.low:not(.compact) .rail #toolsBtn,#app.low:not(.compact) .rail .cclr{flex-direction:column!important;justify-content:center;gap:1px!important;width:auto!important;min-width:44px;height:46px!important;padding:0 6px!important}
+  #app.low:not(.compact) .rail .rb span,#app.low:not(.compact) .rail #shotBtn span,#app.low:not(.compact) .rail #phoneBtn span,#app.low:not(.compact) .rail #toolsBtn .wt,#app.low:not(.compact) .rail .cclr span{display:block!important;font-size:10.5px!important;line-height:1.1;font-weight:700}
+  #app.low:not(.compact) .rail .rb svg,#app.low:not(.compact) .rail .tb svg,#app.low:not(.compact) .rail #toolsBtn svg{width:18px!important;height:18px!important}
+  #app.low:not(.compact) .rail #toolsBtn{font-size:13px!important}
+}
+#app.compact .cbar .rb,#app.compact .cbar .tb,#app.compact .cbar #toolsBtn,#app.compact .cbar .cclr{flex-direction:column!important;justify-content:center;gap:1px!important;height:42px!important;width:auto!important;min-width:40px;padding:0 5px!important}
+#app.compact .cbar .rb span,#app.compact .cbar .tb span,#app.compact .cbar #toolsBtn .wt,#app.compact .cbar .cclr span{display:block!important;font-size:10px!important;line-height:1.1;font-weight:700}
+#app.compact .cbar #toolsBtn{font-size:13px!important}
+#app.compact .cbar svg{width:18px!important;height:18px!important}
+@media (max-width:760px){ #app.compact .cbar .rb span,#app.compact .cbar .tb span,#app.compact .cbar #toolsBtn .wt,#app.compact .cbar .cclr span{display:none!important} #app.compact .cbar .rb,#app.compact .cbar .tb,#app.compact .cbar #toolsBtn{height:34px!important} }
+
+/* 大螢幕：精簡列的按鈕和字放大一點，方便點、看得清楚 */
+@media (min-width:1200px){
+  #app.compact .cbar .rb,#app.compact .cbar .tb,#app.compact .cbar #toolsBtn,#app.compact .cbar .cclr{height:52px!important;min-width:52px;padding:0 8px!important}
+  #app.compact .cbar .rb span,#app.compact .cbar .tb span,#app.compact .cbar #toolsBtn .wt,#app.compact .cbar .cclr span{font-size:12px!important}
+  #app.compact .cbar svg{width:22px!important;height:22px!important}
+  #app.compact .cbar .cgem{width:44px;height:44px} #app.compact .cbar .cgem i{width:30px;height:30px}
+}
+
+
+.menu .mclose{position:absolute;right:12px;top:10px;height:34px;padding:0 14px;border:0;border-radius:999px;background:#efe1d6;color:#6a5a62;font-size:14px;font-weight:700;box-shadow:none;z-index:2}
+.theme-dash .menu .mclose{background:rgba(255,255,255,.12);color:#F1F5F4}
 </style>
 </head>
 <body>
@@ -760,7 +815,7 @@ header.top{cursor:auto}
   <header class="top">
     <div class="brand"><span class="moon"></span><div><b>MATH FLOAT</b><small>數學小浮板</small></div></div>
     <div class="notch"><nav class="pills" id="pills"></nav></div>
-    <div class="tr"><button class="tb" id="shotBtn" title="截取螢幕畫面的一部分，貼到白板"></button><button class="tb" id="layoutBtn"></button><button class="tb" id="setBtn" title="設定"></button><button class="tb" id="nightBtn"></button><button class="tb" id="pipBtn"></button></div>
+    <div class="tr"><button class="tb" id="shotBtn" title="截取螢幕畫面的一部分，貼到白板"></button><button class="tb" id="phoneBtn" title="用手機拍照，直接傳到白板"></button><button class="tb" id="layoutBtn"></button><button class="tb" id="setBtn" title="設定"></button><button class="tb" id="nightBtn"></button><button class="tb" id="pipBtn"></button></div>
   </header>
   <aside class="rail"><div class="cap" id="modes"></div><div class="cap" id="acts"></div></aside>
   <main id="board" class="bg-grid"><div id="widgets" class="wlayer"></div><canvas id="ink"></canvas><div class="pager" id="pager"></div><button class="zoomchip" id="zoomChip" hidden title="點一下回到 100%"><b>100%</b><span>↺</span></button></main>
@@ -778,6 +833,7 @@ header.top{cursor:auto}
  <button id="orb" hidden title="點一下展開白板"><i></i></button>
 </div>
 <script>
+if (/[?&]send\b/.test(location.search)) throw new Error('phone-send-mode'); // 手機傳圖頁：主程式不跑，由最後一段接手
 (() => {
 const app = document.getElementById('app');
 const q = s => app.querySelector(s);
@@ -2033,11 +2089,11 @@ async function screenshot() {
   await hideSelf(false);
   if (stream) stream.getTracks().forEach(t => t.stop());
 }
-function placeShot(c) {
+function placeShot(c, title = '截圖', msg = '截圖已貼到白板：可拖曳、兩指或滾輪縮放，切到畫筆就能在上面寫') {
   const url = c.toDataURL('image/jpeg', 0.92), bw = board.clientWidth, bh = board.clientHeight, fitK = Math.min(bw * .82 / c.width, bh * .82 / c.height, 1);
   const img = h('img', 'shotimg'); img.src = url; img.draggable = false; img.style.width = Math.round(c.width * fitK) + 'px'; img.style.height = Math.round(c.height * fitK) + 'px';
-  const wrap = h('div'); wrap.appendChild(img); addWidget('截圖', wrap, { bare: true });
-  toast('截圖已貼到白板：可拖曳、兩指或滾輪縮放，切到畫筆就能在上面寫', 3500);
+  const wrap = h('div'); wrap.appendChild(img); addWidget(title, wrap, { bare: true });
+  toast(msg, 3500);
 }
 // show the capture full-size in an overlay; drag a box around the part you want and release
 function openCropper(c) {
@@ -2095,6 +2151,7 @@ function openTray(anchor, title, en, items, extra) {
   if (trayFor === anchor) { closeTray(); return; }
   closeTray(); trayFor = anchor; if (anchor.classList.contains('pill')) anchor.classList.add('on');
   menu.innerHTML = `<div class="ttl">${title}<small>${en}</small></div>`;
+  { const x = h('button', 'mclose', '✕ 收起'); x.title = '收起選單'; x.onclick = e => { e.stopPropagation(); closeTray(); }; menu.appendChild(x); }
   items.forEach(it => { if (it.sec) { menu.appendChild(h('div', 'sec', it.sec)); return; } const b = h('button', 'it' + (it.on ? ' on' : ''), `<b>${it.ic}</b>${it.nm}<small>${it.en}</small>`); b.onclick = () => { closeTray(); it.fn(); }; if (it.variants) slideVariants(b, it.variants); menu.appendChild(b); });
   if (extra) extra();
   menu.hidden = false;
@@ -2104,7 +2161,7 @@ function openTray(anchor, title, en, items, extra) {
   menu.style.left = Math.max(10, Math.min(fr.width - mw - 10, left)) + 'px'; menu.style.top = Math.max(8, Math.min(fr.height - mh - 10, top)) + 'px';
 }
 CATS.forEach(([k, nm, en, tools]) => {
-  const p = h('button', 'pill', `<b>${nm}</b><small>${en}</small>`);
+  const p = h('button', 'pill', `${PI({ measure: 'ruler', number: 'blocks', class: 'timer', paper: 'p_grid' }[k], 22)}<b>${nm}</b><small>${en}</small>`);
   p.onclick = e => { e.stopPropagation(); openTray(p, nm, en, k === 'paper' ? PAPERS.map(([v, ic, n2, e2]) => ({ ic, nm: n2, en: e2, on: paper === v, fn: () => { paper = v; applyBg(); } })).concat([toolItem('shot')]) : tools.map(toolItem)); };
   q('#pills').appendChild(p);
 });
@@ -2113,12 +2170,13 @@ q('#toolsBtn').onclick = e => {
   e.stopPropagation(); const tb = q('#toolsBtn'); if (trayFor === tb) { closeTray(); return; }
   // 依頁籤分組：測量／數與量／教室／紙張（截圖已有自己的按鈕，不再重複）
   const items = []; CATS.forEach(([k, nm, en, tools]) => { items.push({ sec: nm }); if (k === 'paper') PAPERS.forEach(([v, ic, n2, e2]) => items.push({ ic, nm: n2, en: e2, on: paper === v, fn: () => { paper = v; applyBg(); } })); else tools.forEach(t => items.push(toolItem(t))); });
-  openTray(tb, '全部工具', 'All Tools', items, () => {
+  openTray(tb, '工具箱', 'Toolbox', items, () => {
     menu.classList.add('all'); tb.classList.add('on');
     if (wl.querySelector('.widget,.piece')) { const b = h('button', 'it closeall', '<b>✕</b>關閉全部工具（含積木、花片）'); b.onclick = () => { closeTray(); closeAllTools(); }; menu.appendChild(b); }
   });
 };
-board.addEventListener('pointerdown', closeTray, true);
+// 選單開著時，點白板任何地方只會收起選單，不會畫出一個點
+board.addEventListener('pointerdown', e => { if (menu.hidden) return; closeTray(); e.stopPropagation(); e.preventDefault(); }, true);
 q('.rail').addEventListener('pointerdown', closeTray);
 
 /* ---------- pages ---------- */
@@ -2267,10 +2325,83 @@ function applyTheme(t) {
 }
 applyTheme(theme);
 const shotBtn = q('#shotBtn'); shotBtn.innerHTML = I('<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><circle cx="12" cy="12" r="3"/>') + '<span>截圖</span>'; shotBtn.onclick = () => screenshot();
+/* ---------- 手機傳圖：白板出現 QR Code，手機掃描後拍照，照片直接傳到白板（PeerJS 點對點，不經過自己的伺服器） ---------- */
+const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', QR_JS = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+function loadJS(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) { const t = setInterval(() => { if ((src === PEER_JS && window.Peer) || (src === QR_JS && window.qrcode)) { clearInterval(t); ok(); } }, 60); setTimeout(() => { clearInterval(t); no(new Error('載入逾時')); }, 15000); return; } const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('無法載入 ' + src)); document.head.appendChild(sc); }); }
+const PH = { peer: null, code: '', conns: new Set(), panel: null, got: 0 };
+const phoneBtn = q('#phoneBtn'); phoneBtn.innerHTML = I('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>') + '<span>手機傳圖</span>';
+function phoneBase() {
+  const own = /^https?:$/.test(location.protocol) && !/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname) ? location.origin + location.pathname : '';
+  let saved = ''; try { saved = localStorage.getItem('ma-phone-url') || ''; } catch (e) { }
+  return saved || own;
+}
+function phoneStatus(t, ok) { if (!PH.panel) return; const el = PH.panel.querySelector('.pstat'); el.textContent = t; el.classList.toggle('ok', !!ok); }
+async function phoneStart() {
+  if (PH.peer && !PH.peer.destroyed && !PH.peer.disconnected) return;
+  try { await loadJS(PEER_JS); } catch (e) { phoneStatus('需要網路才能用手機傳圖（無法載入連線元件）'); return; }
+  if (PH.peer && !PH.peer.destroyed) { try { PH.peer.reconnect(); return; } catch (e) { } }
+  const mk = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+  if (!PH.code) { try { PH.code = sessionStorage.getItem('ma-phone-code') || ''; } catch (e) { } }
+  if (!PH.code) PH.code = mk();
+  const peer = new Peer('mathfloat-' + PH.code.toLowerCase()); PH.peer = peer;
+  peer.on('open', () => { try { sessionStorage.setItem('ma-phone-code', PH.code); } catch (e) { } phoneDraw(); phoneStatus(PH.conns.size ? `已連線 ${PH.conns.size} 支手機` : '等待手機掃描…', PH.conns.size > 0); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); PH.code = mk(); PH.peer = null; try { sessionStorage.removeItem('ma-phone-code'); } catch (_) { } phoneStart(); return; }
+    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') phoneStatus('連不上連線伺服器，請確認網路；學校網路若有阻擋，可改用手機熱點');
+  });
+  peer.on('disconnected', () => { phoneStatus('連線中斷，重新連線中…'); setTimeout(() => { try { peer.reconnect(); } catch (e) { } }, 1500); });
+  peer.on('connection', conn => {
+    conn.on('open', () => { PH.conns.add(conn); phoneStatus(`已連線 ${PH.conns.size} 支手機，可以開始傳照片`, true); toast('📱 手機已連上小浮板', 2000); });
+    conn.on('close', () => { PH.conns.delete(conn); phoneStatus(PH.conns.size ? `已連線 ${PH.conns.size} 支手機` : '手機已離開，等待掃描…', PH.conns.size > 0); });
+    conn.on('data', async d => {
+      if (!d || d.kind !== 'img' || !d.buf) return;
+      try {
+        const bm = await createImageBitmap(new Blob([d.buf], { type: d.type || 'image/jpeg' }));
+        const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0);
+        PH.got++; placeShot(c, '手機照片', '📱 收到手機照片：可拖曳、縮放，切到畫筆就能在上面寫');
+        if (PH.panel) phonePanelClose();
+        conn.send({ kind: 'ack', id: d.id });
+      } catch (e) { conn.send({ kind: 'fail', id: d.id }); toast('照片格式無法開啟，請改傳 JPG 或 PNG', 3000); }
+    });
+  });
+}
+async function phoneDraw() {
+  if (!PH.panel || !PH.code) return;
+  const base = phoneBase(), box = PH.panel.querySelector('.pqr'), url = base ? base.split('#')[0].split('?')[0] + '?send#' + PH.code : '';
+  PH.panel.querySelector('.pcode').textContent = PH.code; PH.panel.querySelector('.purl').hidden = !!base && !PH.panel._edit;
+  if (!url) { box.innerHTML = '<div class="pnourl">QR Code 需要小浮板放在網路上<br>（例如 GitHub Pages）<br>請在下方貼上網址</div>'; return; }
+  try { await loadJS(QR_JS); const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); box.title = url; }
+  catch (e) { box.innerHTML = '<div class="pnourl">無法產生 QR Code（需要網路）</div>'; }
+}
+function phonePanelClose() { if (PH.panel) { PH.panel.remove(); PH.panel = null; } }
+function phonePanel() {
+  if (PH.panel) { phonePanelClose(); return; } closeTray();
+  const pn = h('div', 'phpanel', `<button class="px" title="關閉">✕</button>
+    <div class="pt">📱 手機傳圖</div>
+    <div class="pqr"><div class="pnourl">準備中…</div></div>
+    <div class="pinfo">用手機相機掃描 QR Code<br>拍照或選相簿照片，就會出現在白板上</div>
+    <div class="pcodebox">連線代碼 <b class="pcode">-----</b></div>
+    <div class="pstat">連線中…</div>
+    <div class="purl" hidden><small>小浮板的網址（例：https://你的帳號.github.io/math-float/）</small><input type="url" placeholder="https://…github.io/…"><button>儲存</button></div>
+    <button class="pedit">更改網址</button>`);
+  PH.panel = pn; app.appendChild(pn);
+  pn.querySelector('.px').onclick = phonePanelClose;
+  const inp = pn.querySelector('.purl input'); inp.value = phoneBase();
+  pn.querySelector('.purl button').onclick = () => { const v = inp.value.trim(); if (v && !/^https:\/\//.test(v)) { toast('網址要以 https:// 開頭', 2500); return; } try { v ? localStorage.setItem('ma-phone-url', v) : localStorage.removeItem('ma-phone-url'); } catch (e) { } pn._edit = false; phoneDraw(); };
+  pn.querySelector('.pedit').onclick = () => { pn._edit = true; pn.querySelector('.purl').hidden = false; inp.focus(); };
+  phoneDraw(); phoneStart();
+  if (PH.peer && PH.peer.open) phoneStatus(PH.conns.size ? `已連線 ${PH.conns.size} 支手機` : '等待手機掃描…', PH.conns.size > 0);
+}
+phoneBtn.onclick = phonePanel;
+/* 「工具箱」按鈕：用工具箱圖示取代 Σ，比較直覺 */
+q('#toolsBtn').innerHTML = I('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M8.5 8V6a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0115.5 6v2M3 13.5h18M10.5 12.5v2.5h3v-2.5"/>') + '<span class="wt">工具箱</span>';
+q('#toolsBtn').title = '打開工具箱：所有數學工具和紙張';
+
+
 const setBtn = q('#setBtn'); setBtn.innerHTML = I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>') + '<span>設定</span>';
 const swatch = c => `<svg class="pi" width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="${c[0]}" stroke="rgba(120,120,130,.35)"/><path d="M24 4a20 20 0 0 1 17.3 30L24 24z" fill="${c[1]}"/><path d="M41.3 34A20 20 0 0 1 6.7 34L24 24z" fill="${c[2]}"/></svg>`;
-setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('full', 42), nm: '完整', en: 'Full', on: !compactPref, fn: () => setLayout(false) }, { ic: PI('compact', 42), nm: '精簡', en: 'Compact', on: compactPref, fn: () => setLayout(true) }, { ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }, { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }, { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } }]), () => {
-  const c = h('div', 'mcredit', `<span class="tdiag">觸控偵測：最大接觸面 ${tdiag.big || '—'} px・最多同時 ${tdiag.max || '—'} 點</span><em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 粉專留言</a>`);
+setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }, { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }, { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } }]), () => {
+  const c = h('div', 'mcredit', `<span class="tdiag">觸控偵測：最大接觸面 ${tdiag.big || '—'} px・最多同時 ${tdiag.max || '—'} 點</span><em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 留言</a>`);
   c.addEventListener('pointerdown', e => e.stopPropagation()); menu.appendChild(c);
 }); };
 /* ---------- compact layout for the floating window: one thin toolbar, the rest is board ---------- */
@@ -2280,19 +2411,20 @@ function placeNotch() {
   const r = q('.rail'); if (lowBar) r.insertBefore(notchEl, r.firstChild); else notchHome[0].insertBefore(notchEl, notchHome[1] && notchHome[1].parentNode === notchHome[0] ? notchHome[1] : null);
   // 截圖鈕：完整版面且工具列在下方時，放在下方「全部工具」旁；其他時候回到右上
   const sb = q('#shotBtn'), more = q('#more'), tr = q('.tr'); if (!sb || !tr) return;
-  if (lowBar && more && !app.classList.contains('compact')) more.appendChild(sb); else if (sb.parentNode !== tr) tr.insertBefore(sb, tr.firstChild);
+  const pb = q('#phoneBtn');
+  if (lowBar && more && !app.classList.contains('compact')) { more.appendChild(sb); pb && more.appendChild(pb); } else if (sb.parentNode !== tr) { tr.insertBefore(sb, tr.firstChild); pb && sb.after(pb); }
 }
 function setLowBar(v) { lowBar = v; try { localStorage.setItem('ma-bar', v ? 'bottom' : 'top'); } catch (e) { } app.classList.toggle('low', v); placeNotch(); fit(); setTimeout(fit, 150); }
 app.classList.toggle('low', lowBar); placeNotch();
-let compactPref = false; try { compactPref = localStorage.getItem('ma-layout') === 'compact'; } catch (e) { }
-function setLayout(c) { compactPref = c; try { localStorage.setItem('ma-layout', c ? 'compact' : 'full'); } catch (e) { } setCompact(c); }
+const compactPref = true; // 只保留精簡版面，避免老師在兩種介面間搞混
+function setLayout() { setCompact(true); }
 const cbar = h('div', 'cbar'), cgem = h('button', 'cgem'); cgem.title = '收成小球'; cgem.innerHTML = '<i></i>'; cgem.onclick = () => setMini(true);
 const csep = () => h('span', 'csep'), homes = [];
 // one button flips between the full and the compact layout
 const layoutBtn = q('#layoutBtn');
 const IC_FULL = I('<path d="M4 9V5.5A1.5 1.5 0 015.5 4H9M15 4h3.5A1.5 1.5 0 0120 5.5V9M20 15v3.5a1.5 1.5 0 01-1.5 1.5H15M9 20H5.5A1.5 1.5 0 014 18.5V15"/>'), IC_COMPACT = I('<path d="M9 4v3.5A1.5 1.5 0 017.5 9H4M15 4v3.5A1.5 1.5 0 0016.5 9H20M20 15h-3.5a1.5 1.5 0 00-1.5 1.5V20M4 15h3.5A1.5 1.5 0 019 16.5V20"/>');
 function updLayoutBtn() { const c = app.classList.contains('compact'); layoutBtn.innerHTML = (c ? IC_FULL : IC_COMPACT) + `<span>${c ? '完整' : '精簡'}</span>`; layoutBtn.title = c ? '切換成完整介面' : '切換成精簡介面'; }
-layoutBtn.onclick = () => { const to = !app.classList.contains('compact'); if (pipWin) setCompact(to); else setLayout(to); };
+layoutBtn.onclick = () => { }; layoutBtn.hidden = true; layoutBtn.style.display = 'none';
 updLayoutBtn();
 // colour: one dot; press it and slide across the strip to pick (a plain tap goes to the next colour)
 const cclr = h('button', 'cclr', '<i></i><span>筆色</span>'); cclr.title = '筆色：按住左右滑動選顏色，點一下換下一個'; cclr.style.touchAction = 'none';
@@ -2314,7 +2446,7 @@ cclr.addEventListener('pointerdown', e => {
 function setCompact(on) {
   if (on === app.classList.contains('compact')) return; closeTray();
   if (on) {
-    { const sb = q('#shotBtn'), tr = q('.tr'); if (sb && sb.parentNode !== tr) tr.insertBefore(sb, tr.firstChild); }
+    { const sb = q('#shotBtn'), pb = q('#phoneBtn'), tr = q('.tr'); if (sb && sb.parentNode !== tr) { tr.insertBefore(sb, tr.firstChild); pb && sb.after(pb); } }
     const move = [q('#modes'), q('#acts'), cclr, q('#toolsBtn'), q('.tr')];
     homes.length = 0; move.forEach(n => homes.push([n, n.parentNode, n.nextSibling]));
     cbar.innerHTML = ''; cbar.append(cgem, move[0], csep(), move[1], csep(), move[2], move[3], move[4]);
@@ -2413,6 +2545,80 @@ if (window.desk) {
   let saved = null; try { saved = localStorage.getItem('ma-layout'); } catch (e) { }
   if (!saved) setTimeout(() => setCompact(true), 0); // the desktop window starts compact unless the user chose otherwise
 }
+})();
+</script>
+<script>
+/* ---------- 手機端：?send#代碼 打開時，變成「拍照傳到白板」的小網頁 ---------- */
+(function () {
+  if (!/[?&]send\b/.test(location.search)) return;
+  document.title = '傳照片到小浮板';
+  const st = document.createElement('style');
+  st.textContent = `html{min-height:100%;background:linear-gradient(160deg,#f7dccb,#efd2cc 45%,#d9cbe0 80%,#b9c9e4) fixed!important}body{margin:0;height:auto;min-height:100%;overflow:auto!important;background:transparent!important;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#473f4d}
+  body>*:not(#ph){display:none!important}
+  #ph{max-width:480px;margin:0 auto;padding:22px 18px 40px;display:flex;flex-direction:column;gap:14px}
+  #ph h1{margin:0;font-size:24px;font-weight:800;text-align:center}
+  #ph .sub{text-align:center;font-size:13px;color:#7a6a72;margin-top:-8px}
+  #ph .st{text-align:center;font-weight:700;font-size:15px;padding:10px;border-radius:14px;background:#fbe9df;color:#a9614f}
+  #ph .st.ok{background:#dcefe3;color:#2f7a55}
+  #ph .big{display:flex;align-items:center;justify-content:center;gap:10px;height:72px;border:0;border-radius:22px;font-size:20px;font-weight:800;color:#fff;background:#d28672;box-shadow:0 10px 22px -12px rgba(120,60,50,.7)}
+  #ph .big.b2{background:#7f9fcb}
+  #ph .big:disabled{opacity:.45}
+  #ph input[type=file]{display:none}
+  #ph .codebox{display:flex;gap:8px}#ph .codebox[hidden]{display:none}
+  #ph .codebox input{flex:1;height:52px;border:0;border-radius:14px;background:#fffaf5;font-size:24px;letter-spacing:.3em;text-align:center;text-transform:uppercase;color:#473f4d}
+  #ph .codebox button{height:52px;padding:0 18px;border:0;border-radius:14px;background:#473f4d;color:#fff;font-size:16px;font-weight:700}
+  #ph .list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #ph .th{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fffaf5}
+  #ph .th img{width:100%;height:100%;object-fit:cover}
+  #ph .th b{position:absolute;right:6px;bottom:6px;font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(71,63,77,.85);color:#fff}
+  #ph .th b.ok{background:#2f8f5b}#ph .th b.no{background:#c2473f}
+  #ph .foot{text-align:center;font-size:11px;color:#8a7a82;margin-top:6px}`;
+  document.head.appendChild(st);
+  const ph = document.createElement('div'); ph.id = 'ph';
+  ph.innerHTML = `<h1>📱 傳照片到小浮板</h1><div class="sub">拍照或選照片，就會出現在教室白板上</div>
+    <div class="st">連線中…</div>
+    <div class="codebox" hidden><input maxlength="5" placeholder="代碼" autocomplete="off"><button>連線</button></div>
+    <button class="big" id="bCam" disabled>📷 拍照傳到白板</button>
+    <button class="big b2" id="bPick" disabled>🖼 從相簿選照片</button>
+    <input type="file" id="fCam" accept="image/*" capture="environment"><input type="file" id="fPick" accept="image/*" multiple>
+    <div class="list"></div>
+    <div class="foot">數學小浮板｜Design by Ray Chen／陳耿睿</div>`;
+  document.body.appendChild(ph);
+  const $ = s => ph.querySelector(s), stEl = $('.st'), list = $('.list');
+  const status = (t, ok) => { stEl.textContent = t; stEl.classList.toggle('ok', !!ok); };
+  const enable = on => { $('#bCam').disabled = $('#bPick').disabled = !on; };
+  $('#bCam').onclick = () => $('#fCam').click(); $('#bPick').onclick = () => $('#fPick').click();
+  let peer = null, conn = null, code = (location.hash || '').replace('#', '').trim().toUpperCase(), seq = 0; const pend = new Map();
+  function connect() {
+    if (!code) { $('.codebox').hidden = false; status('請輸入白板上的 5 碼連線代碼'); return; }
+    status('正在連到白板…'); enable(false);
+    const go = () => { conn = peer.connect('mathfloat-' + code.toLowerCase(), { reliable: true });
+      const to = setTimeout(() => { if (!conn.open) { status('找不到白板：請確認白板的「手機傳圖」視窗開著，代碼正確'); $('.codebox').hidden = false; } }, 9000);
+      conn.on('open', () => { clearTimeout(to); status('✓ 已連上白板，可以傳照片了', true); enable(true); $('.codebox').hidden = true; });
+      conn.on('data', d => { const t = pend.get(d && d.id); if (!t) return; t.className = d.kind === 'ack' ? 'ok' : 'no'; t.textContent = d.kind === 'ack' ? '✓ 已上白板' : '失敗'; });
+      conn.on('close', () => { status('與白板的連線中斷，重新連線中…'); enable(false); setTimeout(connect, 1500); });
+      conn.on('error', () => status('傳送發生問題，請重試'));
+    };
+    if (peer && peer.open) go(); else { if (peer) try { peer.destroy(); } catch (e) { } peer = new Peer(); peer.on('open', go); peer.on('error', e => { if (e.type === 'peer-unavailable') { status('找不到白板：請確認代碼，或在白板重新按「手機傳圖」'); $('.codebox').hidden = false; } else status('連線失敗：請確認手機有網路（' + e.type + '）'); }); }
+  }
+  $('.codebox button').onclick = () => { code = $('.codebox input').value.trim().toUpperCase(); if (code.length < 4) return; location.hash = code; connect(); };
+  async function shrink(file) {
+    let src; try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }); }
+    const W = src.width, H = src.height, k = Math.min(1, 1600 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+  }
+  async function send(files) {
+    for (const f of files) {
+      if (!conn || !conn.open) { status('還沒連上白板'); return; }
+      const th = document.createElement('div'); th.className = 'th'; const tag = document.createElement('b'); tag.textContent = '傳送中…'; th.append(document.createElement('img'), tag); list.prepend(th);
+      try { const blob = await shrink(f); th.querySelector('img').src = URL.createObjectURL(blob); const id = ++seq; pend.set(id, tag); conn.send({ kind: 'img', id, type: 'image/jpeg', buf: await blob.arrayBuffer() }); }
+      catch (e) { tag.className = 'no'; tag.textContent = '無法讀取'; }
+    }
+  }
+  $('#fCam').onchange = e => { send([...e.target.files]); e.target.value = ''; };
+  $('#fPick').onchange = e => { send([...e.target.files]); e.target.value = ''; };
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; sc.onload = connect; sc.onerror = () => status('需要網路才能傳照片'); document.head.appendChild(sc);
 })();
 </script>
 </body>
