@@ -807,7 +807,7 @@ header.top{cursor:auto}
 <body>
 <div id="placeholder" hidden>
   <h2>Floating ✦</h2>
-  <p>白板正浮在所有程式最上層。<br>關閉浮動視窗，白板就會回到這裡。</p>
+  <p>白板正浮在所有程式最上層。<br>關閉小視窗，白板就會回到這裡。</p>
   <button class="main" id="backBtn" style="height:44px;padding:0 22px;border-radius:16px">收回白板</button>
 </div>
 <div id="app">
@@ -2484,13 +2484,16 @@ q('.brand').addEventListener('click', () => setMini(true));
 orb.onclick = () => setMini(false);
 
 /* ---------- floating ---------- */
-function updPip() { pipBtn.innerHTML = (pipWin ? ICON.back : ICON.pin) + `<span>${pipWin ? '收回' : '浮動'}</span>`; pipBtn.classList.toggle('on', !!pipWin); pipBtn.title = pipWin ? '收回白板' : '浮動在所有程式上'; }
+// 小視窗圖示：大框裡右下角有一個小框（開）／小框回到大框（收回）
+const IC_MINIWIN = I('<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><rect x="12" y="11.5" width="7.5" height="6" rx="1.2" fill="currentColor" fill-opacity=".25"/>');
+const IC_MINIBACK = I('<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M15.5 15.5L9 9M9 13.5V9h4.5"/>');
+function updPip() { pipBtn.innerHTML = (pipWin ? IC_MINIBACK : IC_MINIWIN) + `<span>${pipWin ? '放回網頁' : '小視窗'}</span>`; pipBtn.classList.toggle('on', !!pipWin); pipBtn.title = pipWin ? '把白板放回原本的網頁' : '變成小視窗，浮在電子書等所有程式上面'; }
 async function goFloat() {
   closeTray();
   if (pipWin) { pipWin.close(); return; }
   if (!('documentPictureInPicture' in window)) {
     let inFrame = false; try { inFrame = window.top !== window; } catch (e) { inFrame = true; }
-    toast(inFrame ? '這裡是預覽畫面，無法浮動。請下載 HTML 檔，用 Chrome 或 Edge 開啟後再按右上角的「浮動」。' : '這個瀏覽器不支援浮動視窗，請改用電腦版 Chrome 或 Edge（116 版以上）。', 6000);
+    toast(inFrame ? '這裡是預覽畫面，無法浮動。請下載 HTML 檔，用 Chrome 或 Edge 開啟後再按右下角的「小視窗」。' : '這個瀏覽器不支援小視窗，請改用電腦版 Chrome 或 Edge（116 版以上）。', 6000);
     return;
   }
   try {
@@ -2502,7 +2505,7 @@ async function goFloat() {
     pw.document.addEventListener('keydown', onKey); pw.addEventListener('resize', fit);
     pw.addEventListener('pagehide', () => { app.classList.remove('floating'); setCompact(compactPref); app.classList.remove('mini'); orb.hidden = true; document.body.appendChild(app); placeholder.hidden = true; win = window; pipWin = null; updPip(); requestAnimationFrame(fit); });
     pw.requestAnimationFrame(fit); setTimeout(fit, 300);
-  } catch (e) { toast('無法開啟浮動視窗：' + (e.message || e)); }
+  } catch (e) { toast('無法開啟小視窗：' + (e.message || e)); }
 }
 pipBtn.onclick = goFloat;
 // drag the corner grip to resize the floating window (finger-sized; the browser's own edge is too thin for touch)
