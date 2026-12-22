@@ -738,8 +738,8 @@ header.top{cursor:auto}
 #app .menu.all{width:min(930px,calc(100% - 24px));grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;padding:12px 14px}
 #app .menu.all .it small{display:none}
 #app .menu.all .it{padding:6px 4px;min-height:0}
-#app .menu.all .sec{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.12em;color:#a9614f;margin:4px 2px -2px;padding-left:8px;border-left:4px solid #e9a08a}
-.theme-dash .menu.all .sec{color:#70D6BD;border-color:#70D6BD}
+#app .menu .sec{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.12em;color:#a9614f;margin:4px 2px -2px;padding-left:8px;border-left:4px solid #e9a08a}
+.theme-dash .menu .sec{color:#70D6BD;border-color:#70D6BD}
 #toolsBtn.on{filter:brightness(.92);box-shadow:inset 0 2px 6px rgba(40,40,80,.35)!important}
 
 /* 下方工具列：Σ 只出現一次 */
@@ -870,6 +870,10 @@ header.top{cursor:auto}
 .mask .t,.mask .b{left:0;right:0;height:30px;cursor:ns-resize}.mask .t{top:0}.mask .b{bottom:0}.mask .t::after,.mask .b::after{width:64px;height:7px}
 .mask .l,.mask .r{top:30px;bottom:30px;width:30px;cursor:ew-resize}.mask .l{left:0}.mask .r{right:0}.mask .l::after,.mask .r::after{height:52px;width:7px}
 .mask .mx{position:absolute;right:8px;top:8px;width:34px;height:34px;min-width:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#4f6f9f;font-size:14px;font-weight:700;box-shadow:none;z-index:1}
+
+/* 合併後不再單獨顯示的按鈕 */
+#shotBtn,#phoneBtn,#nightBtn{display:none!important}
+#app .menu:not(.all) .it small{display:none}
 </style>
 </head>
 <body>
@@ -2385,6 +2389,10 @@ function PI(name, size = 30) {
     case 'column': o = [0, 1, 2].map(c => box(17 + c * 9.5, 5, 8.5, 9, c ? bl2 : cr, c ? bl4 : cr2) + box(17 + c * 9.5, 16, 8.5, 9, c ? bl2 : cr, c ? bl4 : cr2) + box(17 + c * 9.5, 33, 8.5, 10, pe2, pe4)).join('') + ln(4.5, 20.5, 12.5, 20.5, 2.6) + ln(8.5, 16.5, 8.5, 24.5, 2.6) + ln(4, 29, 45, 29, 2.6); break;
     case 'geoboard': o = p('4,4 44,4 4,44', cr) + p('44,4 44,44 4,44', cr2) + p('12,36 20,12 36,20', pe2) + p('12,36 36,20 36,36', pe4); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = 12 + c * 8, y = 12 + r * 8; o += p(`${x},${y - 2} ${x + 2},${y} ${x},${y + 2} ${x - 2},${y}`, dk); } break;
     case 'mask': o = box(6, 8, 36, 32, cr, cr2) + [14, 20].map(y => ln(11, y, 37, y, 2, bl3)).join('') + box(3, 24, 42, 19, bl3, bl4) + p('24,28 31,34.5 17,34.5', cr); break;
+    case 'phone': o = p('14,3 34,3 14,45', bl2) + p('34,3 34,45 14,45', bl4) + box(17, 8, 14, 28, cr, cr2) + p('17,33 22,25 26,30 28,27 31,33', pe3) + p('24,12 27,15 24,18 21,15', ye2) + ln(22, 40.5, 26, 40.5, 2.2, cr); break;
+    case 'day': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (r, t) => `${(24 + r * Math.cos(t)).toFixed(1)},${(24 + r * Math.sin(t)).toFixed(1)}`; o += p(`${q(21, a)} ${q(14, a - .24)} ${q(14, a + .24)}`, ye2); } o += fan(24, 24, 11.5, 8, [ye1, ye2]); break;
+    case 'night': o = p('29,5 20,14 18,26 23,37 34,43 20,43 9,34 7,21 14,9', bl4) + p('29,5 14,9 7,21 18,26 20,14', bl2) + p('37,12 39,17 44,19 39,21 37,26 35,21 30,19 35,17', ye2); break;
+    case 'winS': case 'winM': case 'winL': { const k = { winS: [15, 12], winM: [19, 26], winL: [32, 24] }[name]; o = box(4, 8, 40, 32, cr, cr2) + box(4, 8, 40, 5, bl2, bl3) + box(42 - k[0], 39 - k[1] + (name === 'winM' ? 0 : 0), k[0], k[1] - 1, pe2, pe4); break; }
     case 'newboard': o = page() + ln(24, 20, 24, 36, 3.4, pe4) + ln(16, 28, 32, 28, 3.4, pe4); break;
     case 'sq45': o = p('6,42 42,42 6,6', pe2) + p('6,42 42,42 24,24', pe4) + p('14,36 28,36 14,22', '#f7eee6'); break;
     case 'sq60': o = p('4,40 44,40 4,16', gr1) + p('4,40 44,40 24,28', gr2) + p('11,35 27,35 11,25.5', '#f7eee6'); break;
@@ -2753,6 +2761,10 @@ function phonePanel() {
   if (PH.peer && PH.peer.open) phoneStatus(PH.conns.size ? `已連線 ${PH.conns.size} 支手機` : '等待手機掃描…', PH.conns.size > 0);
 }
 phoneBtn.onclick = phonePanel;
+/* 加入圖片：截圖和手機傳圖合成一顆 */
+const imgBtn = h('button', 'tb', I('<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.700" cy="10" r="1.600"/><path d="M4.500 17l4.800-4 3 2.500 3.200-3.500 4.500 4.500"/>') + '<span>加入圖片</span>'); imgBtn.id = 'imgBtn'; imgBtn.title = '加入圖片：截圖或手機傳圖';
+q('.tr').insertBefore(imgBtn, q('.tr').firstChild);
+imgBtn.onclick = e => { e.stopPropagation(); openTray(imgBtn, '加入圖片', 'Picture', [{ ic: PI('shot', 42), nm: '截圖', en: 'Screenshot', fn: screenshot }, { ic: PI('phone', 42), nm: '手機傳圖', en: 'Phone', fn: phonePanel }]); };
 // 字拿掉後，用 title 保留名稱（滑鼠停留時看得到）
 setTimeout(() => app.querySelectorAll('.rb,.tb,#toolsBtn,.cclr').forEach(b => { if (!b.title) { const t = b.querySelector('span,.wt'); if (t && t.textContent.trim()) b.title = t.textContent.trim(); } }), 0);
 /* 「工具箱」按鈕：用工具箱圖示取代 Σ，比較直覺 */
@@ -2762,7 +2774,20 @@ q('#toolsBtn').title = '打開工具箱：所有數學工具和紙張';
 
 const setBtn = q('#setBtn'); setBtn.innerHTML = I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>') + '<span>設定</span>';
 const swatch = c => `<svg class="pi" width="42" height="42" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="${c[0]}" stroke="rgba(120,120,130,.35)"/><path d="M24 4a20 20 0 0 1 17.3 30L24 24z" fill="${c[1]}"/><path d="M41.3 34A20 20 0 0 1 6.7 34L24 24z" fill="${c[2]}"/></svg>`;
-setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })).concat([{ ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }, { ic: PI('newboard', 42), nm: '開新白板', en: 'New board', fn: newBoard }, { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }, { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } }]), () => {
+// 小視窗的三種大小：直接點，不用拖
+function winSize(fw, fh) {
+  const pw = pipWin; if (!pw) return; const sc = window.screen, w = Math.round(sc.availWidth * fw), hh = Math.round(sc.availHeight * fh), w0 = pw.outerWidth, h0 = pw.outerHeight;
+  try { pw.resizeTo(w, hh); } catch (e) { }
+  setTimeout(() => { if (pipWin !== pw) return; fit(); const stay = Math.abs(pw.outerWidth - w0) < 8 && Math.abs(pw.outerHeight - h0) < 8; if (stay && (Math.abs(w - w0) > 40 || Math.abs(hh - h0) > 40)) toast('瀏覽器不讓視窗再變了，可以試試拖視窗的邊', 3000); }, 400);
+}
+setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', [{ sec: '外觀' }].concat(Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })), [
+  { ic: PI(night ? 'night' : 'day', 42), nm: night ? '白板：夜晚' : '白板：白天', en: 'Day / Night', on: night, fn: () => setNight(!night) },
+  { sec: '視窗大小' }], pipWin ? [
+    { ic: PI('winS', 42), nm: '小', en: 'Small', fn: () => winSize(.36, .5) }, { ic: PI('winM', 42), nm: '半個螢幕', en: 'Half', fn: () => winSize(.5, .92) }, { ic: PI('winL', 42), nm: '最大', en: 'Large', fn: () => winSize(.8, .8) }]
+  : [{ ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }], [
+  { sec: '白板' }, { ic: PI('newboard', 42), nm: '開新白板', en: 'New board', fn: newBoard },
+  { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } },
+  { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }]), () => {
   const c = h('div', 'mcredit', `<span class="tdiag">觸控偵測：最大接觸面 ${tdiag.big || '—'} px・最多同時 ${tdiag.max || '—'} 點</span><em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 留言</a>`);
   c.addEventListener('pointerdown', e => e.stopPropagation()); menu.appendChild(c);
 }); };
@@ -2891,20 +2916,11 @@ wgrip.addEventListener('pointerdown', e => {
     setTimeout(() => {
       if (pipWin !== pw) return; fit();
       const same = Math.abs(pw.outerWidth - w0) < 8 && Math.abs(pw.outerHeight - h0) < 8;
-      if (!ok || same) toast('這次沒調成功：拖的時間太久瀏覽器就不讓改，請快一點拖完，或改按放大鏡 ＋／－', 4000);
+      if (!ok || same) toast('這次沒調成功：拖的時間太久瀏覽器就不讓改，請快一點拖完，或到「設定」直接選大小', 4000);
       else if (Math.abs(pw.outerWidth - tw) > 40 || Math.abs(pw.outerHeight - th) > 40) toast('瀏覽器只讓視窗變到這個大小', 3000);
     }, 400);
   };
   wgrip.addEventListener('pointermove', mv); wgrip.addEventListener('pointerup', up); wgrip.addEventListener('pointercancel', up);
-});
-// touch panels: window edges are hard to grab, so the floating window gets its own smaller / bigger buttons
-[['winMinus', '<circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4 4"/>', '視窗縮小一級', -1], ['winPlus', '<circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M16 16l4 4"/>', '視窗放大一級', 1]].forEach(([id, svg, tip2, dir]) => {
-  const b = h('button', 'tb pipOnly', I(svg)); b.id = id; b.title = tip2; q('.tr').insertBefore(b, pipBtn);
-  b.onclick = () => {
-    const pw = pipWin; if (!pw) return; const w0 = pw.outerWidth, h0 = pw.outerHeight;
-    try { pw.resizeBy(dir * 160, dir * 120); } catch (e) { }
-    setTimeout(() => { if (pipWin !== pw) return; fit(); if (Math.abs(pw.outerWidth - w0) < 8 && Math.abs(pw.outerHeight - h0) < 8) toast(dir > 0 ? '已經是瀏覽器允許的最大了' : '已經是最小了', 2500); }, 350);
-  };
 });
 document.getElementById('backBtn').onclick = () => pipWin && pipWin.close();
 window.addEventListener('resize', () => { if (!pipWin) fit(); });
