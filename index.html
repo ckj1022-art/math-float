@@ -911,6 +911,19 @@ header.top{cursor:auto}
 .stw .geo+.stab{margin-bottom:10px}
 .sta{font-size:12px;fill:#8a7a82;text-anchor:end;dominant-baseline:central}.stn{font-size:16px;font-weight:800;fill:#473f4d;text-anchor:middle;dominant-baseline:central}
 .sow{width:430px}.sow .row{flex-wrap:wrap;gap:6px}.sow .geo{margin-top:8px;cursor:grab}.sow .slr{margin:8px 0;flex-wrap:nowrap}.sow .slr input{flex:1;height:32px;accent-color:#d28672}.sow .slr small{font-size:14px;font-weight:700;color:#6a5a62}
+
+/* 快捷鍵表 */
+.helpbg{position:absolute;inset:0;z-index:320;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:rgba(71,63,77,.32)}
+.helpp{width:min(620px,calc(100% - 20px));max-height:calc(100% - 20px);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;background:#fffaf5;color:#473f4d;border-radius:26px;padding:18px 20px 20px;box-shadow:0 24px 60px -18px rgba(60,40,60,.6)}
+.helpp .hh{display:flex;align-items:center;justify-content:space-between}.helpp .hh b{font-size:22px}
+.helpp button{border:0;box-shadow:none;font-weight:700;border-radius:999px;height:42px;padding:0 18px;font-size:16px;background:#f3e6dc;color:#6a5a62}
+.helpp .hx{height:36px;font-size:14px}
+.helpp .ht{display:flex;gap:8px}.helpp .ht button{flex:1;padding:0 6px;white-space:nowrap}.helpp .ht button.on{background:#d28672;color:#fff}
+.helpp .hl{display:flex;flex-direction:column;gap:6px;overflow-y:auto;touch-action:pan-y;min-height:0}
+.helpp .hr{flex:none;display:grid;grid-template-columns:minmax(120px,36%) 1fr;gap:14px;align-items:center;background:#f8eee6;border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.4}
+.helpp .hr b{color:#3f5f8c}
+.theme-dash .helpp{background:#102E43;color:#F1F5F4}.theme-dash .helpp button{background:rgba(255,255,255,.1);color:#F1F5F4}.theme-dash .helpp .ht button.on{background:#70D6BD;color:#071B2C}.theme-dash .helpp .hr{background:rgba(255,255,255,.07)}.theme-dash .helpp .hr b{color:#F2B65D}
+@media (max-width:480px){.helpp{padding:14px}.helpp .hr{font-size:15px;gap:10px;padding:8px 12px}.helpp .ht button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1070,7 +1083,7 @@ function onKey(e) {
   if (e.target.closest && e.target.closest('input:not([type=range]),[contenteditable]:not([contenteditable=false])')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
-  if (e.key === 'Escape') closeTray();
+  if (e.key === 'Escape') { closeTray(); closeHelp(); }
   if (e.key === 'PageDown') { e.preventDefault(); gotoPage(pi + 1); }
   if (e.key === 'PageUp') { e.preventDefault(); gotoPage(pi - 1); }
   if (e.key === ' ' && !e.repeat && !e.target.closest('button')) { e.preventDefault(); toggleMode(); }
@@ -2650,6 +2663,7 @@ function PI(name, size = 30) {
     case 'timesTable': for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const hd = !r || !c, on = r <= 2 && c <= 2; o += box(5 + c * 9.6, 5 + r * 9.6, 8.8, 8.8, hd ? bl2 : on ? pe2 : cr, hd ? bl4 : on ? pe4 : cr2); } o += ln(7.4, 7.4, 11.4, 11.4, 1.8, cr) + ln(11.4, 7.4, 7.4, 11.4, 1.8, cr); break;
     case 'statChart': o = box(10, 24, 8, 17, pe2, pe4) + box(21, 13, 8, 28, bl2, bl4) + box(32, 19, 8, 22, gr1, gr2) + ln(6, 6, 6, 42, 2.4) + ln(6, 42, 44, 42, 2.4); break;
     case 'solid': o = p('24,4 42,13 24,22 6,13', cr) + p('6,13 24,22 24,44 6,34', bl2) + p('42,13 24,22 24,44 42,34', bl4); break;
+    case 'keys': o = box(3, 11, 42, 27, bl2, bl4) + [0, 1, 2, 3].map(i => box(7 + i * 9, 15, 7, 6, cr, cr2)).join('') + [0, 1, 2, 3].map(i => box(7 + i * 9, 23, 7, 6, i === 1 ? pe2 : cr, i === 1 ? pe4 : cr2)).join('') + box(13, 31, 22, 4.5, cr, cr2); break;
     case 'phone': o = p('14,3 34,3 14,45', bl2) + p('34,3 34,45 14,45', bl4) + box(17, 8, 14, 28, cr, cr2) + p('17,33 22,25 26,30 28,27 31,33', pe3) + p('24,12 27,15 24,18 21,15', ye2) + ln(22, 40.5, 26, 40.5, 2.2, cr); break;
     case 'day': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (r, t) => `${(24 + r * Math.cos(t)).toFixed(1)},${(24 + r * Math.sin(t)).toFixed(1)}`; o += p(`${q(21, a)} ${q(14, a - .24)} ${q(14, a + .24)}`, ye2); } o += fan(24, 24, 11.5, 8, [ye1, ye2]); break;
     case 'night': o = p('29,5 20,14 18,26 23,37 34,43 20,43 9,34 7,21 14,9', bl4) + p('29,5 14,9 7,21 18,26 20,14', bl2) + p('37,12 39,17 44,19 39,21 37,26 35,21 30,19 35,17', ye2); break;
@@ -3043,6 +3057,21 @@ function winSize(fw, fh) {
   try { pw.resizeTo(w, hh); } catch (e) { }
   setTimeout(() => { if (pipWin !== pw) return; fit(); const stay = Math.abs(pw.outerWidth - w0) < 8 && Math.abs(pw.outerHeight - h0) < 8; if (stay && (Math.abs(w - w0) > 40 || Math.abs(hh - h0) > 40)) toast('瀏覽器不讓視窗再變了，可以試試拖視窗的邊', 3000); }, 400);
 }
+/* ---------- 快捷鍵表（設定 → 快捷鍵表） ---------- */
+const HELP = {
+  觸控手勢: [['長按空白處', '畫筆和操作互換'], ['兩指按住不動', '跳出快捷圓盤：筆、顏色、復原、新頁'], ['兩指點兩下', '復原上一步'], ['兩指撥開或捏合', '縮放白板；在工具上就縮放工具'], ['手掌或三指抹過', '擦掉筆跡'], ['畫完停住半秒', '線條自動變直'], ['連點兩下', '關閉工具，或收起積木、花片、錢幣']],
+  工具操作: [['長按筆再拖', '調整粗細（畫筆、螢光筆、橡皮擦）'], ['按住筆色左右滑', '選顏色；點一下換下一色'], ['長按清除 1 秒', '清掉整頁，按復原可救回'], ['圈選後拖曳', '移動圈到的筆跡、積木和工具'], ['從卡片拖出', '取出積木、花片、錢幣；拖回卡片就收起'], ['長按色塊再滑', '左右選種類，上下選數量'], ['點物件，再按 ⟳', '轉 90 度；拖著 ⟳ 可以慢慢轉'], ['量角器鈕上下滑', '換成三角板'], ['按 📌', '圖片或文字固定在底下'], ['點左邊的標誌', '收成小球，再點一下打開']],
+  鍵盤滑鼠: [['空白鍵', '畫筆和操作互換'], ['Ctrl＋Z', '復原'], ['Ctrl＋Y', '重做'], ['Ctrl＋V', '貼上圖片或文字'], ['PageUp／PageDown', '上一頁／下一頁'], ['Esc', '關閉選單'], ['F11', '全螢幕'], ['在空白處按右鍵', '畫筆和操作互換'], ['滾輪', '縮放白板；在工具上就縮放工具'], ['把圖檔拖進來', '放到白板上']]
+};
+let helpEl = null, helpTab = '觸控手勢';
+function closeHelp() { if (helpEl) { helpEl.remove(); helpEl = null; } }
+function openHelp() {
+  closeHelp(); const bg = helpEl = h('div', 'helpbg'), pn = h('div', 'helpp', '<div class="hh"><b>快捷鍵表</b><button class="hx">✕ 收起</button></div><div class="ht"></div><div class="hl"></div>'); bg.appendChild(pn); app.appendChild(bg);
+  const tabs = pn.querySelector('.ht'), list = pn.querySelector('.hl');
+  const show = k => { helpTab = k; [...tabs.children].forEach(b => b.classList.toggle('on', b.textContent === k)); list.innerHTML = HELP[k].map(([a, b]) => `<div class="hr"><b>${a}</b><span>${b}</span></div>`).join(''); list.scrollTop = 0; };
+  Object.keys(HELP).forEach(k => { const b = h('button', null, k); b.onclick = () => show(k); tabs.appendChild(b); }); show(helpTab);
+  pn.querySelector('.hx').onclick = closeHelp; bg.addEventListener('click', e => { if (e.target === bg) closeHelp(); });
+}
 setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Settings', [{ sec: '外觀' }].concat(Object.keys(THEMES).map(k => ({ ic: swatch(THEMES[k].sw), nm: THEMES[k].name, en: THEMES[k].en, on: theme === k, fn: () => applyTheme(k) })), [
   { ic: PI(night ? 'night' : 'day', 42), nm: night ? '白板：夜晚' : '白板：白天', en: 'Day / Night', on: night, fn: () => setNight(!night) },
   { sec: '視窗大小' }], pipWin ? [
@@ -3050,7 +3079,8 @@ setBtn.onclick = e => { e.stopPropagation(); openTray(setBtn, '設定', 'Setting
   : [{ ic: PI('fullscreen', 42), nm: document.fullscreenElement ? '離開全螢幕' : '全螢幕', en: 'Fullscreen', on: !!document.fullscreenElement, fn: toggleFS }], [
   { sec: '白板' }, { ic: PI('newboard', 42), nm: '開新白板', en: 'New board', fn: newBoard },
   { ic: `<span class="pi palmic">🖐</span>`, nm: palmOn ? '手掌擦：開' : '手掌擦：關', en: 'Palm', on: palmOn, fn: () => { palmOn = !palmOn; try { localStorage.setItem('ma-palm', palmOn ? 'on' : 'off'); } catch (e) { } toast(palmOn ? '🖐 手掌擦已開啟' : '手掌擦已關閉', 1200); } },
-  { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } }]), () => {
+  { ic: `<span class="pi palmic">${lowBar ? '⬇' : '⬆'}</span>`, nm: lowBar ? '工具列：下方' : '工具列：上方', en: 'Toolbar', on: lowBar, fn: () => { setLowBar(!lowBar); toast(lowBar ? '工具列移到下方' : '工具列移到上方', 1200); } },
+  { sec: '說明' }, { ic: PI('keys', 42), nm: '快捷鍵表', en: 'Shortcuts', fn: openHelp }]), () => {
   const c = h('div', 'mcredit', `<span class="tdiag">觸控偵測：最大接觸面 ${tdiag.big || '—'} px・最多同時 ${tdiag.max || '—'} 點</span><em>Ray's Classroom Lab</em><span>數學小浮板｜Design by Ray Chen／陳耿睿</span><a href="https://www.facebook.com/ray.chen.7370" target="_blank" rel="noopener">💬 意見回饋・到 FB 留言</a>`);
   c.addEventListener('pointerdown', e => e.stopPropagation()); menu.appendChild(c);
 }); };
